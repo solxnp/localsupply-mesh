@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { createStaticServer } from "./serve.mjs";
 import { applyPublicBase, resetPublicBase } from "./set_public_base.mjs";
 import { OAWRuntime, detectSecretLeak, detectProviderFromKey, validateNetworkDocument } from "../runtime/oaw-runtime.js";
+import { collectBridgeEntries, createBridgeSessionHandler } from "../runtime/action-bridge.js";
 import { OAWDevTools, auditOawSite } from "../devtools/oaw-devtools.js";
 import { buyerStore, registerActions as registerBuyerActions } from "../site-actions.js";
 import { registerActions as registerRoastCraft } from "../peers/roastcraft/site-actions.js";
@@ -86,19 +87,28 @@ test("2. Static HTML pages and linked manifests/scripts exist and serve HTTP 200
     "links.json",
     "localsupply_buyer_hub.network.json",
     "site-actions.js",
+    "bridge/action-bridge.html",
+    "bridge/agent-manifest.json",
     "runtime/oaw-runtime.js",
+    "runtime/action-bridge.js",
     "runtime/buyer-app.js",
     "runtime/peer-app.js",
     "devtools/oaw-devtools.js",
     "devtools/oaw-devtools.css",
     "peers/roastcraft/index.html",
     "peers/roastcraft/agent-manifest.json",
+    "peers/roastcraft/bridge/action-bridge.html",
+    "peers/roastcraft/bridge/agent-manifest.json",
     "peers/roastcraft/roastcraft_studio.network.json",
     "peers/greenbox/index.html",
     "peers/greenbox/agent-manifest.json",
+    "peers/greenbox/bridge/action-bridge.html",
+    "peers/greenbox/bridge/agent-manifest.json",
     "peers/greenbox/greenbox_works.network.json",
     "peers/swiftbike/index.html",
     "peers/swiftbike/agent-manifest.json",
+    "peers/swiftbike/bridge/action-bridge.html",
+    "peers/swiftbike/bridge/agent-manifest.json",
     "peers/swiftbike/swiftbike_local.network.json"
   ];
 
@@ -825,13 +835,14 @@ test("19. Fault injection & autonomous stock-ceiling self-healing recovers clean
   assert.equal(res.groundedBundle.purchaseOrder.ok, true);
 });
 
-test("20. OAW-DevTools v2.0 is 100% zero-dependency, emits WebCrypto SHA-256 artifact digests, and passes all 6 safety checks", async () => {
+test("20. OAW-DevTools v2.0 is 100% zero-dependency, emits WebCrypto SHA-256 artifact digests, and passes all 7 safety checks", async () => {
   const dtSource = fs.readFileSync(path.join(ROOT_DIR, "devtools", "oaw-devtools.js"), "utf8");
   assert.equal(dtSource.includes("../runtime/"), false, "OAW-DevTools must have zero host runtime imports");
 
   const report = await auditOawSite(baseUrl);
   assert.equal(report.summary.verdict, "PASS");
-  assert.ok(Array.isArray(report.artifacts) && report.artifacts.length >= 3);
+  assert.ok(report.checks.some((c) => c.code === "B1" && c.status === "pass"), "Expected B1 Action Bridge check to pass");
+  assert.ok(Array.isArray(report.artifacts) && report.artifacts.length >= 4);
   for (const art of report.artifacts) {
     assert.match(art.sha256, /^[0-9a-f]{64}$/, `Expected 64-char SHA-256 hex for ${art.name}`);
   }
@@ -840,7 +851,7 @@ test("20. OAW-DevTools v2.0 is 100% zero-dependency, emits WebCrypto SHA-256 art
 
   const runtime = new OAWRuntime({ siteBaseUrl: baseUrl, fetchImpl: createLocalAwareFetch(baseUrl) });
   await runtime.boot(registerBuyerActions);
-  for (const kind of ["invalid_network", "cycle", "over_budget", "denied_origin", "redirect_hijack", "key_exfiltration"]) {
+  for (const kind of ["invalid_network", "cycle", "over_budget", "denied_origin", "redirect_hijack", "key_exfiltration", "bridge_iframe_guard"]) {
     const check = await runtime.runSafetySelfTest(kind);
     assert.equal(check.passedFailClosed, true, `Expected ${kind} self-test to pass fail-closed`);
   }
@@ -865,6 +876,117 @@ test("21. All 3 peer microsites mount interactive agent sandboxes, data-agent-ch
     const demoRes = await peerRuntime.runLocalPeerDemo("Quote 200 kits with co-op / template discount");
     assert.ok(demoRes.narrative.includes(`$${peer.expectedTotal.toFixed(2)}`), `Expected $${peer.expectedTotal} in ${peer.dir} demo output`);
   }
+});
+
+test("22. Cross-origin Action Bridge (nsdeploy-actions-v1) exposes shared reads to external callers, enforces sly_data scoping, blocks replays, and rejects hidden-iframe irreversible writes", async () => {
+  // 1. Buyer Hub bridge hides local-only confirm_purchase_order while sharing 2 read actions
+  const buyerHandler = createBridgeSessionHandler(collectBridgeEntries(registerBuyerActions), {
+    callerOrigin: "https://external-agent-directory.example",
+    isTopLevelPopup: false
+  });
+  const buyerCatalog = await buyerHandler({ id: 1, type: "catalog" });
+  assert.equal(buyerCatalog.ok, true);
+  assert.deepEqual(
+    buyerCatalog.value.map((a) => a.name),
+    ["get_buyer_state", "evaluate_bundle_budget"],
+    "local-only confirm_purchase_order must not be exposed over cross-origin bridge"
+  );
+  const evalRes = await buyerHandler({
+    id: 2,
+    type: "execute",
+    name: "evaluate_bundle_budget",
+    requestId: "req-eval-1",
+    args: { budgetCapUsd: 600, roastcraftUsd: 330, greenboxUsd: 200, swiftbikeUsd: 48 }
+  });
+  assert.equal(evalRes.ok, true);
+  assert.equal(evalRes.value.totalUsd, 578);
+  assert.equal(evalRes.value.withinBudget, true);
+
+  // Replaying same requestId must fail closed
+  const replayRes = await buyerHandler({
+    id: 3,
+    type: "execute",
+    name: "evaluate_bundle_budget",
+    requestId: "req-eval-1",
+    args: { budgetCapUsd: 600, roastcraftUsd: 330, greenboxUsd: 200, swiftbikeUsd: 48 }
+  });
+  assert.equal(replayRes.ok, false);
+  assert.match(replayRes.error, /repeated request ID/i);
+
+  // 2. RoastCraft & GreenBox bridges quote live orders for any external origin
+  const roastHandler = createBridgeSessionHandler(collectBridgeEntries(registerRoastCraft), {
+    callerOrigin: "https://rayo-crawler.example"
+  });
+  const roastQuote = await roastHandler({
+    id: 10,
+    type: "execute",
+    name: "quote_coffee_order",
+    requestId: "roast-q1",
+    args: { quantity: 200, tier: "coop_batch" }
+  });
+  assert.equal(roastQuote.ok, true);
+  assert.equal(roastQuote.value.subtotalUsd, 330);
+
+  const greenHandler = createBridgeSessionHandler(collectBridgeEntries(registerGreenBox), {
+    callerOrigin: "https://agent-atlas.example"
+  });
+  const greenQuote = await greenHandler({
+    id: 11,
+    type: "execute",
+    name: "quote_packaging_run",
+    requestId: "green-q1",
+    args: { quantity: 200, dieMode: "eco_template_4" }
+  });
+  assert.equal(greenQuote.ok, true);
+  assert.equal(greenQuote.value.subtotalUsd, 200);
+
+  // 3. SwiftBike bridge blocks irreversible reserve_dispatch_slot in hidden iframe, allows in confirmed top-level popup with scoped sly_data
+  const swiftIframeHandler = createBridgeSessionHandler(collectBridgeEntries(registerSwiftBike), {
+    callerOrigin: "https://external-caller.example",
+    isTopLevelPopup: false
+  });
+  const blockedWrite = await swiftIframeHandler({
+    id: 20,
+    type: "execute",
+    name: "reserve_dispatch_slot",
+    requestId: "swift-w1",
+    args: { stops: 2, weightKg: 28 },
+    slyData: {
+      delivery_address: "742 Evergreen Terrace",
+      recipient_phone: "+1-503-555-0194",
+      delivery_window: "Thursday 14:00-17:00",
+      corporate_card_last4: "4242"
+    }
+  });
+  assert.equal(blockedWrite.ok, false);
+  assert.match(blockedWrite.error, /confirmation window/i);
+
+  const swiftPopupHandler = createBridgeSessionHandler(collectBridgeEntries(registerSwiftBike), {
+    callerOrigin: "https://external-caller.example",
+    isTopLevelPopup: true,
+    confirmAction: async () => true
+  });
+  const approvedWrite = await swiftPopupHandler({
+    id: 21,
+    type: "execute",
+    name: "reserve_dispatch_slot",
+    requestId: "swift-w2",
+    args: { stops: 2, weightKg: 28 },
+    slyData: {
+      delivery_address: "742 Evergreen Terrace",
+      recipient_phone: "+1-503-555-0194",
+      delivery_window: "Thursday 14:00-17:00",
+      tax_id: "SECRET-TAX",
+      corporate_card_last4: "4242"
+    }
+  });
+  assert.equal(approvedWrite.ok, true);
+  assert.deepEqual(approvedWrite.value.receivedSlyDataKeys.sort(), [
+    "delivery_address",
+    "delivery_window",
+    "recipient_phone"
+  ]);
+  assert.ok(approvedWrite.value.sly_data?.dispatch_tracking_id, "Expected outbound sly_data.dispatch_tracking_id");
 });
 
 

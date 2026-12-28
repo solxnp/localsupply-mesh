@@ -67,6 +67,10 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "callerOrigins": [
+      "*"
+    ],
     "agentTools": [
       "get_packaging_catalog",
       "quote_packaging_run"

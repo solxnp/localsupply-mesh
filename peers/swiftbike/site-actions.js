@@ -21,6 +21,8 @@ export function registerActions(actions) {
     name: "get_courier_rates",
     description: "Return SwiftBike Local cargo e-bike relay rate schedule and available delivery windows.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: () => ({ ok: true, ...SWIFTBIKE_RATES })
   });
@@ -29,6 +31,8 @@ export function registerActions(actions) {
     name: "quote_relay_delivery",
     description: "Calculate a zero-emission multi-stop local courier quote without requiring private address data.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {
@@ -60,6 +64,12 @@ export function registerActions(actions) {
     name: "reserve_dispatch_slot",
     description: "Reserve a consolidated Thursday afternoon delivery slot using explicitly authorized sly_data fields.",
     effect: "irreversible",
+    availability: "top-level",
+    callerOrigins: ["*"],
+    slyData: {
+      reads: ["delivery_address", "recipient_phone", "delivery_window"],
+      writes: ["dispatch_tracking_id"]
+    },
     inputSchema: {
       type: "object",
       properties: {

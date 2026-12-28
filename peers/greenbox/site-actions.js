@@ -27,6 +27,8 @@ export function registerActions(actions) {
     name: "get_packaging_catalog",
     description: "Return GreenBox Works recycled box specs, minimum order quantities, and die pricing options.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: () => ({ ok: true, ...GREENBOX_CATALOG })
   });
@@ -35,6 +37,8 @@ export function registerActions(actions) {
     name: "quote_packaging_run",
     description: "Calculate a grounded quote for custom recycled kraft gift boxes.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {

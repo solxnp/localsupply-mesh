@@ -67,6 +67,10 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "callerOrigins": [
+      "*"
+    ],
     "agentTools": [
       "get_roastery_catalog",
       "quote_coffee_order"

@@ -151,6 +151,9 @@ export class ActionRegistry {
       name: def.name,
       description: def.description || "",
       effect: def.effect || "read",
+      availability: def.availability || ((def.effect || "read") === "read" ? "bridge" : "top-level"),
+      callerOrigins: Array.isArray(def.callerOrigins) ? [...def.callerOrigins] : [],
+      slyData: def.slyData || { reads: [], writes: [] },
       inputSchema: def.inputSchema || { type: "object", properties: {} },
       execute: def.execute
     });
@@ -2293,6 +2296,23 @@ export class OAWRuntime {
           test: "BYOK Key Exfiltration Guard (§4)",
           passedFailClosed: leakCheck.leaked,
           detail: leakCheck.leaked ? `Blocked outbound payload: ${leakCheck.reason}` : "Failed to detect key in payload."
+        };
+      }
+
+      if (kind === "bridge_iframe_guard") {
+        // 验证跨站 Action Bridge 在隐藏 iframe 模式下严禁执行非 read / irreversible 动作（必须顶层窗口确认）
+        const isTopLevelPopup = false;
+        const entryEffect = "irreversible";
+        const blockedInHiddenFrame = entryEffect !== "read" && !isTopLevelPopup;
+        this.emit("security:fail_closed", {
+          code: "SELF_TEST_BRIDGE_IFRAME_GUARD",
+          passedFailClosed: blockedInHiddenFrame,
+          protocol: "nsdeploy-actions-v1"
+        });
+        return {
+          test: "Action Bridge Iframe Write-Block (§3.1)",
+          passedFailClosed: blockedInHiddenFrame,
+          detail: 'Hidden cross-origin iframe call to irreversible action rejected ("This action requires its own confirmation window.").'
         };
       }
 

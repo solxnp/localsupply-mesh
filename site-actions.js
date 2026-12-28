@@ -26,6 +26,8 @@ export function registerActions(actions) {
     name: "get_buyer_state",
     description: "Read Harbor & Bean Cafe's procurement profile, default budget cap, target deadline, and confirmed purchase orders. Private vault fields (sly_data) are redacted from ordinary read outputs.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {},
@@ -48,6 +50,8 @@ export function registerActions(actions) {
     name: "evaluate_bundle_budget",
     description: "Deterministically calculate combined supplier totals against a budget cap and return exact surplus or overrun amounts.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {
@@ -88,6 +92,7 @@ export function registerActions(actions) {
     name: "confirm_purchase_order",
     description: "Commit the negotiated multi-vendor purchase order and issue an auditable local receipt. Marked irreversible so the browser runtime enforces explicit user confirmation.",
     effect: "irreversible",
+    availability: "local-only",
     inputSchema: {
       type: "object",
       properties: {

@@ -1,0 +1,14 @@
+{
+  "networks": [
+    {
+      "name": "roastcraft_studio"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "../site-actions.js",
+    "callerOrigins": [
+      "*"
+    ]
+  }
+}

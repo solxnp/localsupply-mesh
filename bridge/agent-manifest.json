@@ -1,0 +1,14 @@
+{
+  "networks": [
+    {
+      "name": "localsupply_buyer_hub"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "../site-actions.js",
+    "callerOrigins": [
+      "*"
+    ]
+  }
+}

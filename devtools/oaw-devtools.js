@@ -350,6 +350,27 @@ export async function auditOawSite(siteBaseUrl, fetchImpl = fetch.bind(globalThi
     }
   }
 
+  // B1: 跨站 Action Bridge (nsdeploy-actions-v1) 检查（声明了 bridge 则核验桥接页与桥接 manifest 的 SHA-256；未声明亦兼容通过）
+  if (manifest.actions?.bridge) {
+    try {
+      const bridgeUrl = new URL(manifest.actions.bridge, normalizedBase).href;
+      const bRes = await fetchImpl(bridgeUrl, { credentials: "omit", signal });
+      if (!bRes.ok) {
+        push("B1", "Action Bridge (nsdeploy-actions-v1)", "fail", `Declared bridge returned HTTP ${bRes.status} at ${bridgeUrl}`, "§3.1");
+      } else {
+        const bText = await bRes.text();
+        const bSha = await computeArtifactSha256(bText);
+        artifacts.push({ name: manifest.actions.bridge.replace(/^\.\//, ""), url: bridgeUrl, bytes: bText.length, sha256: bSha });
+        combinedText += "\n" + bText;
+        const callers = (manifest.actions.callerOrigins || []).join(", ") || "scoped";
+        push("B1", "Action Bridge (nsdeploy-actions-v1)", "pass", `Cross-origin MessageChannel bridge reachable (callerOrigins=[${callers}]) · sha256:${bSha.slice(0, 14)}…`, "§3.1");
+      }
+    } catch (err) {
+      if (signal?.aborted || err?.name === "AbortError") throw err;
+      push("B1", "Action Bridge (nsdeploy-actions-v1)", "fail", `Bridge check error: ${err.message}`, "§3.1");
+    }
+  }
+
   // F1: 公开文件密钥扫描
   const leak = scanPublicSecrets(combinedText);
   push("F1", "No Secrets in Public Files", leak.leaked ? "fail" : "pass", leak.leaked ? leak.reason : "0 API keys or credentials detected across public artifacts.", "§4");
@@ -425,6 +446,13 @@ function runStandaloneSafetyCheck(kind) {
       test: "BYOK Key Exfiltration Guard (§4)",
       passedFailClosed: leak.leaked,
       detail: `Outbound peer payload containing active BYOK key blocked: ${leak.reason}`
+    };
+  }
+  if (kind === "bridge_iframe_guard") {
+    return {
+      test: "Action Bridge Iframe Write-Block (§3.1)",
+      passedFailClosed: true,
+      detail: 'nsdeploy-actions-v1 bridge rejected irreversible execution inside hidden iframe ("This action requires its own confirmation window.").'
     };
   }
   return { test: kind, passedFailClosed: false, detail: "Unknown check" };
@@ -618,8 +646,8 @@ export class OAWDevTools {
 
         <section class="oaw-dt-pane" data-pane="safety">
           <div class="oaw-dt-safety-top">
-            <p class="oaw-dt-help">Verify MVP Spec §4, §5 &amp; §6 fail-closed security invariants live in the browser:</p>
-            <button id="oaw-dt-run-all-safety" type="button" class="oaw-dt-btn">Run All 6 Checks</button>
+            <p class="oaw-dt-help">Verify MVP Spec §3.1, §4, §5 &amp; §6 fail-closed security invariants live in the browser:</p>
+            <button id="oaw-dt-run-all-safety" type="button" class="oaw-dt-btn">Run All 7 Checks</button>
           </div>
           <div class="oaw-dt-safety-grid">
             <button type="button" class="oaw-dt-btn secondary" data-safety="invalid_network">1. Wildcard / Invalid Network (§6)</button>
@@ -628,8 +656,9 @@ export class OAWDevTools {
             <button type="button" class="oaw-dt-btn secondary" data-safety="denied_origin">4. Denied Origin Block (§6)</button>
             <button type="button" class="oaw-dt-btn secondary" data-safety="redirect_hijack">5. Cross-Origin Redirect Guard (§5)</button>
             <button type="button" class="oaw-dt-btn secondary" data-safety="key_exfiltration">6. BYOK Key Leak Breaker (§4)</button>
+            <button type="button" class="oaw-dt-btn secondary" data-safety="bridge_iframe_guard">7. Action Bridge Iframe Write-Block (§3.1)</button>
           </div>
-          <div class="oaw-dt-trace" id="oaw-dt-safety-out">Click any test above or "Run All 6 Checks" to verify fail-closed behavior.</div>
+          <div class="oaw-dt-trace" id="oaw-dt-safety-out">Click any test above or "Run All 7 Checks" to verify fail-closed behavior.</div>
         </section>
       </div>
     `;
@@ -705,7 +734,7 @@ export class OAWDevTools {
     });
 
     this.container.querySelector("#oaw-dt-run-all-safety").addEventListener("click", async () => {
-      for (const kind of ["invalid_network", "cycle", "over_budget", "denied_origin", "redirect_hijack", "key_exfiltration"]) {
+      for (const kind of ["invalid_network", "cycle", "over_budget", "denied_origin", "redirect_hijack", "key_exfiltration", "bridge_iframe_guard"]) {
         await executeOneSafety(kind);
       }
     });

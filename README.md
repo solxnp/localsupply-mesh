@@ -27,7 +27,7 @@ Independent local shops (cafés, studios, bakeries) lose 15–30% in platform fe
 4. **Zero-Friction Dual Inference Mode**:
    - **BYOK True Multi-Agent Graph Mode (§4)**: Runs the published Neuro SAN graph via real LLM tool-calling loops across OpenAI, Mozilla Otari (US & EU auto-routed), OpenRouter, Google Gemini, Anthropic Claude, Groq, or Hugging Face. Keys live strictly in origin-scoped `localStorage` with automatic prefix detection, one-click deletion, and **0% exposure to peer sites**.
    - **Instant Live Demo Mode + Fault Self-Healing**: Judges can run the entire real protocol workflow (HTTP manifest fetches, WebCrypto SHA-256 verification, origin consent, multi-round negotiation, 520-unit stock-surge fault self-healing, `sly_data` firewall, irreversible action confirmation, and legacy 20%-commission savings comparison) with **zero API key setup**.
-5. **Reusable Community SDK — `OAW-DevTools v2.0` (`/devtools/`)**: A 100% standalone, zero-dependency protocol inspector that any OAW developer can drop onto *any* third-party site with **1 `<script>` line** (`data-oaw-inspector`) to audit `agent-manifest.json` + WebCrypto SHA-256 digests, auto-render dynamic SVG network topologies, inspect live protocol sequence swimlanes, audit destination-scoped `sly_data` matrices, export JSON conformance reports, and run 6 live §4/§5/§6 fail-closed negative checks.
+5. **Reusable Community SDK — `OAW-DevTools v2.0` (`/devtools/`)**: A 100% standalone, zero-dependency protocol inspector that any OAW developer can drop onto *any* third-party site with **1 `<script>` line** (`data-oaw-inspector`) to audit `agent-manifest.json` + `nsdeploy-actions-v1` Action Bridges + WebCrypto SHA-256 digests, auto-render dynamic SVG network topologies, inspect live protocol sequence swimlanes, audit destination-scoped `sly_data` matrices, export JSON conformance reports, and run 7 live §3.1/§4/§5/§6 fail-closed negative checks.
 
 ---
 
@@ -88,7 +88,7 @@ node tests/set_public_base.mjs https://<your-username>.github.io/<your-repo>
 
 ## OAW MVP 0.3 Conformance
 
-Verified with both our local integration suite (`node --test tests/validate_oaw.mjs`, 21/21 passing) and Cognizant AI Lab's official full Stage One browser & file conformance checker (`cognizant-ai-labs/agentic-web/conformance/check_site.mjs` across all 4 sites — `S1–S2, M1–M5, L1, N1–N12, F1, R1, P1–P6` passing):
+Verified with both our local integration suite (`node --test tests/validate_oaw.mjs`, 22/22 passing) and Cognizant AI Lab's official full Stage One browser & file conformance checker (`cognizant-ai-labs/agentic-web/conformance/check_site.mjs` across all 4 sites — `S1–S2, M1–M5, L1, N1–N12, F1, R1, P1–P6` passing):
 
 | Area | Checks | Result |
 | :--- | :--- | :--- |
@@ -96,7 +96,8 @@ Verified with both our local integration suite (`node --test tests/validate_oaw.
 | Declarative Network (`N3–N8`, `N10`, `N12`, `R1`) | Data-only JSON, valid `front_man`, grounded site actions, reference runtime loadable | **PASS** |
 | Private Context (`N11`, §5) | Deny-by-default; explicit named fields only (`delivery_address`, `recipient_phone`, `delivery_window`) | **PASS** |
 | Pluggable Inference & Secrets (`M4`, `F1`, §4) | BYOK isolated to selected LLM router; 0 secrets in public files; 1-click key deletion | **PASS** |
-| Fail-Closed Safety (§4, §5, §6) | Invalid network rejection, cycle detection, over-budget stop, denied origin block, cross-origin redirect guard, BYOK leak breaker | **PASS** |
+| Cross-Origin Action Bridge (`B1`, `nsdeploy-actions-v1`) | All 4 sites publish `MessageChannel` `./bridge/action-bridge.html` (`callerOrigins: ["*"]`) sharing grounded reads while blocking hidden-iframe irreversible writes | **PASS** |
+| Fail-Closed Safety (§3.1, §4, §5, §6) | 7 live checks: invalid network rejection, cycle detection, over-budget stop, denied origin block, cross-origin redirect guard, BYOK leak breaker, Action Bridge iframe write-block | **PASS** |
 | Interactive Page Checks (`P1–P6`) | All 4 sites (Buyer Hub + 3 interactive Peer Microsites) run published graphs on live models, ask before irreversible actions & partner contacts, and isolate keys | **PASS** |
 
 ---

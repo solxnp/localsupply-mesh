@@ -29,6 +29,8 @@ export function registerActions(actions) {
     name: "get_roastery_catalog",
     description: "Return RoastCraft Studio's current eco-pouch coffee inventory, wholesale tiers, and roasting lead times.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: () => ({ ok: true, ...ROASTCRAFT_CATALOG })
   });
@@ -37,6 +39,8 @@ export function registerActions(actions) {
     name: "quote_coffee_order",
     description: "Calculate a grounded quote for eco-friendly 100g single-origin coffee pouches.",
     effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {
