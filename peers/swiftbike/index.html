@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftBike Local — Open Agentic Web Peer</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#3b82f6; --text:#f8fafc; --muted:#94a3b8; --border:#334155; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:2rem; line-height:1.6; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .badge { display:inline-block; background:#1e3a8a; color:#bfdbfe; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; letter-spacing:0.03em; }
+    h1 { margin:0.6rem 0 0.3rem; font-size:1.9rem; }
+    .sub { color:var(--muted); margin-bottom:1.5rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1.25rem 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.1rem; }
+    .card h3 { margin:0 0 0.4rem; color:#93c5fd; font-size:1rem; }
+    .price { font-size:1.5rem; font-weight:700; margin:0.35rem 0; }
+    .links { display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.5rem; }
+    a.btn { background:#334155; color:#f8fafc; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.88rem; border:1px solid #475569; }
+    a.btn.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
+    pre { background:#020617; border:1px solid var(--border); padding:1rem; border-radius:10px; overflow:auto; font-size:0.82rem; color:#cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">OAW MVP 0.3 PEER NODE · swiftbike_local</span>
+    <h1>SwiftBike Local</h1>
+    <p class="sub">Zero-emission electric cargo-bike courier in Portland, OR. Quotes multi-stop relays publicly, and requests strictly scoped <code>sly_data</code> fields only when a human approves final dispatch.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Consolidated 2-Stop Relay</h3>
+        <div class="price">$48.00 <small style="font-size:0.8rem;color:var(--muted)">flat (~28 kg)</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">$34 base + $8 extra pickup stop + $6 cargo tier. Guaranteed Thursday 14:00–17:00 window.</p>
+      </div>
+      <div class="card">
+        <h3>Scoped sly_data Policy</h3>
+        <div class="price" style="color:#60a5fa">3 named fields</div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">Requests only <code>delivery_address</code>, <code>recipient_phone</code>, <code>delivery_window</code> upon explicit human approval. Never touches <code>tax_id</code> or card data.</p>
+      </div>
+      <div class="card">
+        <h3>Carbon Saved</h3>
+        <div class="price" style="color:#34d399">3.9 kg CO₂</div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">100% electric cargo-trike pickup from RoastCraft Studio &amp; GreenBox Works straight to buyer.</p>
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="btn primary" href="../../index.html">← Return to Buyer Hub</a>
+      <a class="btn" href="./agent-manifest.json" target="_blank">View agent-manifest.json</a>
+      <a class="btn" href="./swiftbike_local.network.json" target="_blank">View swiftbike_local.network.json</a>
+      <a class="btn" href="./links.json" target="_blank">View links.json</a>
+    </div>
+
+    <h3 style="margin-top:1.75rem">Published Network Metadata</h3>
+    <pre id="manifest-preview">Loading ./agent-manifest.json...</pre>
+  </div>
+  <script type="module">
+    fetch("./agent-manifest.json")
+      .then((r) => r.json())
+      .then((data) => {
+        document.getElementById("manifest-preview").textContent = JSON.stringify(data, null, 2);
+      })
+      .catch((err) => {
+        document.getElementById("manifest-preview").textContent = "Error loading manifest: " + err.message;
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{
+  "brand": "SwiftBike Local — Zero-Emission Courier Peer",
+  "networks": [
+    {
+      "name": "swiftbike_local",
+      "front_man": "courier_dispatch_agent",
+      "hocon": "./swiftbike_local.network.json",
+      "description": "Peer agent site for SwiftBike Local. Quotes consolidated zero-emission cargo e-bike relays and schedules same-day delivery using explicitly authorized sly_data fields only.",
+      "tags": [
+        "agentified-website",
+        "peer-supplier",
+        "eco-courier"
+      ],
+      "sample_queries": [
+        "Quote a 2-stop consolidated cargo e-bike delivery (~28 kg) for Thursday afternoon.",
+        "Reserve the Thursday 14:00-17:00 dispatch slot once delivery contact fields are approved."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Standalone courier peer site; receives only explicitly approved delivery sly_data fields."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "swiftbike_local",
+    "front_man": "courier_dispatch_agent",
+    "available": false,
+    "reason": "Static peer bundle running in caller browser."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "swiftbike_local",
+        "front_man": "courier_dispatch_agent",
+        "aliases": [
+          "swiftbike_local",
+          "courier_dispatch_agent"
+        ],
+        "url": "https://solxnp.github.io/localsupply-mesh/peers/swiftbike/swiftbike_local"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_courier_rates",
+      "quote_relay_delivery",
+      "reserve_dispatch_slot"
+    ]
+  }
+}

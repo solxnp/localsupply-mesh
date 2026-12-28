@@ -1,0 +1,75 @@
+{
+  "brand": "RoastCraft Studio — Specialty Roastery Peer",
+  "networks": [
+    {
+      "name": "roastcraft_studio",
+      "front_man": "roastery_sales_agent",
+      "hocon": "./roastcraft_studio.network.json",
+      "description": "Peer agent site for RoastCraft Studio. Provides single-origin coffee bean inventory, tiered wholesale pricing, co-op batch discounts, and roasting lead times without collecting buyer private data.",
+      "tags": [
+        "agentified-website",
+        "peer-supplier",
+        "coffee-roastery"
+      ],
+      "sample_queries": [
+        "Quote 200 eco-friendly 100g single-origin coffee pouches for pickup by Thursday.",
+        "Can you offer a community co-op batch discount for 200 units?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Standalone supplier peer site; initiates no outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "roastcraft_studio",
+    "front_man": "roastery_sales_agent",
+    "available": false,
+    "reason": "Static peer bundle running in caller browser."
+  },
+  "theme": {
+    "primary": "#92400e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "roastcraft_studio",
+        "front_man": "roastery_sales_agent",
+        "aliases": [
+          "roastcraft_studio",
+          "roastery_sales_agent"
+        ],
+        "url": "https://solxnp.github.io/localsupply-mesh/peers/roastcraft/roastcraft_studio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_roastery_catalog",
+      "quote_coffee_order"
+    ]
+  }
+}

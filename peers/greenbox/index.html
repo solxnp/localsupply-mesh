@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBox Works — Open Agentic Web Peer</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#22c55e; --text:#f8fafc; --muted:#94a3b8; --border:#334155; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:2rem; line-height:1.6; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .badge { display:inline-block; background:#14532d; color:#bbf7d0; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; letter-spacing:0.03em; }
+    h1 { margin:0.6rem 0 0.3rem; font-size:1.9rem; }
+    .sub { color:var(--muted); margin-bottom:1.5rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1.25rem 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.1rem; }
+    .card h3 { margin:0 0 0.4rem; color:#86efac; font-size:1rem; }
+    .price { font-size:1.5rem; font-weight:700; margin:0.35rem 0; }
+    .links { display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.5rem; }
+    a.btn { background:#334155; color:#f8fafc; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.88rem; border:1px solid #475569; }
+    a.btn.primary { background:var(--accent); border-color:var(--accent); color:#052e16; font-weight:600; }
+    pre { background:#020617; border:1px solid var(--border); padding:1rem; border-radius:10px; overflow:auto; font-size:0.82rem; color:#cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">OAW MVP 0.3 PEER NODE · greenbox_works</span>
+    <h1>GreenBox Works</h1>
+    <p class="sub">100% post-consumer FSC recycled kraft gift boxes &amp; soy-ink stamping in Portland, OR. Exposes a portable agent network so buyer agents can quote custom runs and negotiate stock die waivers autonomously.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Custom Die-Cut Run</h3>
+        <div class="price">$1.05 <small style="font-size:0.8rem;color:var(--muted)">/ box + $25 plate</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">Custom dimensions + custom soy-ink stamp plate. Ready Thursday 11:00. 200 boxes = $235.00.</p>
+      </div>
+      <div class="card">
+        <h3>Eco-Template Die #4</h3>
+        <div class="price">$1.00 <small style="font-size:0.8rem;color:var(--muted)">/ box · $0 plate fee</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">Fits 100g coffee pouch kits perfectly; setup fee waived. Ready Thursday 10:00. 200 boxes = $200.00 (save $35).</p>
+      </div>
+      <div class="card">
+        <h3>Privacy Boundary</h3>
+        <div class="price" style="color:#34d399">0 sly_data</div>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">Deny-by-default. Zero access to buyer personal address, phone, or billing metadata.</p>
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="btn primary" href="../../index.html">← Return to Buyer Hub</a>
+      <a class="btn" href="./agent-manifest.json" target="_blank">View agent-manifest.json</a>
+      <a class="btn" href="./greenbox_works.network.json" target="_blank">View greenbox_works.network.json</a>
+      <a class="btn" href="./links.json" target="_blank">View links.json</a>
+    </div>
+
+    <h3 style="margin-top:1.75rem">Published Network Metadata</h3>
+    <pre id="manifest-preview">Loading ./agent-manifest.json...</pre>
+  </div>
+  <script type="module">
+    fetch("./agent-manifest.json")
+      .then((r) => r.json())
+      .then((data) => {
+        document.getElementById("manifest-preview").textContent = JSON.stringify(data, null, 2);
+      })
+      .catch((err) => {
+        document.getElementById("manifest-preview").textContent = "Error loading manifest: " + err.message;
+      });
+  </script>
+</body>
+</html>

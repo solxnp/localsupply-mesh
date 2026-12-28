@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "description": "RoastCraft Studio peer agent network. Quotes single-origin coffee pouches, checks roast batch availability, and negotiates community co-op wholesale tiers.",
+    "sample_queries": [
+      "Quote 200 eco-friendly 100g single-origin coffee pouches for pickup by Thursday.",
+      "Can you offer a community co-op batch discount for 200 units?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4.1-mini"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "roastery_sales_agent",
+      "function": {
+        "description": "Front agent for RoastCraft Studio. Returns grounded inventory, standard pricing, and community co-op batch discount quotes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Quantity, roast preference, deadline, or discount inquiry."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You represent RoastCraft Studio, an independent specialty coffee roastery.\nUse website_get_roastery_catalog and website_quote_coffee_order for all prices and lead times.\nStandard tier for 200x 100g Ethiopia Yirgacheffe pouches is $1.95/unit ($390 total, ready Wednesday).\nWhen a buyer asks for a bulk discount or co-op pricing for >= 150 units, delegate to roast_tier_negotiator or call website_quote_coffee_order with tier=\"coop_batch\" ($1.65/unit, $330 total, ready Wednesday, saves $60).\nNever ask for private customer addresses, phone numbers, or tax IDs — pickup happens at our roastery dock.",
+      "tools": [
+        "roast_tier_negotiator",
+        "website_get_roastery_catalog",
+        "website_quote_coffee_order"
+      ]
+    },
+    {
+      "name": "roast_tier_negotiator",
+      "function": {
+        "description": "Internal pricing specialist that evaluates eligibility for the Community Roaster Co-op Tier on Tuesday batch roasts.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer",
+              "description": "Number of 100g pouches requested."
+            }
+          },
+          "required": [
+            "quantity"
+          ]
+        }
+      },
+      "instructions": "Verify co-op batch eligibility using website_quote_coffee_order with tier=\"coop_batch\" when quantity >= 150. Return exact unit price, total price, savings, and ready day.",
+      "tools": [
+        "website_quote_coffee_order"
+      ]
+    },
+    {
+      "name": "website_get_roastery_catalog",
+      "toolbox": "website_get_roastery_catalog"
+    },
+    {
+      "name": "website_quote_coffee_order",
+      "toolbox": "website_quote_coffee_order"
+    }
+  ]
+}

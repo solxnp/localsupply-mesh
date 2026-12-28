@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "description": "SwiftBike Local peer agent network. Quotes zero-emission consolidated local courier relays and schedules dispatch slots only when delivery_address, recipient_phone, and delivery_window are explicitly approved via sly_data.",
+    "sample_queries": [
+      "Quote a 2-stop consolidated cargo e-bike delivery (~28 kg) for Thursday afternoon.",
+      "Reserve the Thursday 14:00-17:00 dispatch slot once delivery contact fields are approved."
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4.1-mini"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "courier_dispatch_agent",
+      "function": {
+        "description": "Front agent for SwiftBike Local. Quotes consolidated cargo e-bike deliveries and reserves confirmed dispatch slots using authorized private context (sly_data).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Estimated weight, number of pickup stops, and desired delivery window."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You represent SwiftBike Local, a zero-emission local cargo e-bike courier.\n1. For initial price estimates, call website_get_courier_rates or website_quote_relay_delivery without requiring private delivery details ($48 flat for a 2-stop consolidated ~28 kg Thursday relay).\n2. When reserving an actual dispatch slot, delegate to dispatch_scheduler and call website_reserve_dispatch_slot. That operation requires delivery_address, recipient_phone, and delivery_window delivered strictly via authorized sly_data — never ask for tax IDs or payment card details.\n3. Return only the confirmed dispatch_tracking_id and ETA.",
+      "tools": [
+        "dispatch_scheduler",
+        "website_get_courier_rates",
+        "website_quote_relay_delivery",
+        "website_reserve_dispatch_slot"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": [
+            "delivery_address",
+            "recipient_phone",
+            "delivery_window"
+          ]
+        },
+        "to_upstream": {
+          "sly_data": [
+            "dispatch_tracking_id"
+          ]
+        }
+      }
+    },
+    {
+      "name": "dispatch_scheduler",
+      "function": {
+        "description": "Internal scheduler that binds an authorized sly_data delivery destination to an available Thursday afternoon e-bike relay slot.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "stops": {
+              "type": "integer",
+              "description": "Number of supplier pickup stops."
+            },
+            "weightKg": {
+              "type": "number",
+              "description": "Total cargo weight in kilograms."
+            }
+          },
+          "required": [
+            "stops",
+            "weightKg"
+          ]
+        }
+      },
+      "instructions": "Verify that sly_data contains delivery_address, recipient_phone, and delivery_window, then invoke website_reserve_dispatch_slot and return the dispatch_tracking_id.",
+      "tools": [
+        "website_reserve_dispatch_slot"
+      ],
+      "allow": {
+        "to_upstream": {
+          "sly_data": [
+            "dispatch_tracking_id"
+          ]
+        }
+      }
+    },
+    {
+      "name": "website_get_courier_rates",
+      "toolbox": "website_get_courier_rates"
+    },
+    {
+      "name": "website_quote_relay_delivery",
+      "toolbox": "website_quote_relay_delivery"
+    },
+    {
+      "name": "website_reserve_dispatch_slot",
+      "toolbox": "website_reserve_dispatch_slot"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "description": "GreenBox Works peer agent network. Quotes FSC-certified recycled kraft gift boxes, custom soy-ink stamping, and Eco-Template Die #4 setup waivers.",
+    "sample_queries": [
+      "Quote 200 recycled kraft gift boxes with custom logo stamp ready by Thursday morning.",
+      "Can we waive the plate setup fee by using a standard eco die template?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4.1-mini"
+  },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "packaging_estimator_agent",
+      "function": {
+        "description": "Front agent for GreenBox Works. Quotes recycled packaging runs, verifies print schedules, and evaluates eco-template fee waivers.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Box quantity, customization details, deadline, or discount question."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You represent GreenBox Works, an eco-friendly local packaging and soy-ink print workshop.\nAlways call website_get_packaging_catalog or website_quote_packaging_run for accurate pricing.\nCustom die-cut quote for 200 boxes is $1.05/unit + $25 plate setup fee = $235.00 (ready Thursday 11:00).\nIf a buyer asks to cut costs or switch to a stock die template, delegate to template_optimizer or call website_quote_packaging_run with dieMode=\"eco_template_4\" ($1.00/unit, $0 setup fee = $200.00, saves $35, ready Thursday 10:00).\nNever request private buyer addresses or phone numbers.",
+      "tools": [
+        "template_optimizer",
+        "website_get_packaging_catalog",
+        "website_quote_packaging_run"
+      ]
+    },
+    {
+      "name": "template_optimizer",
+      "function": {
+        "description": "Internal pre-press agent that checks whether Eco-Template Die #4 fits the buyer's gift kit dimensions to waive setup fees.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer",
+              "description": "Number of boxes requested."
+            }
+          },
+          "required": [
+            "quantity"
+          ]
+        }
+      },
+      "instructions": "Use website_quote_packaging_run with dieMode=\"eco_template_4\" to confirm waived setup fees and volume pricing for 200+ boxes.",
+      "tools": [
+        "website_quote_packaging_run"
+      ]
+    },
+    {
+      "name": "website_get_packaging_catalog",
+      "toolbox": "website_get_packaging_catalog"
+    },
+    {
+      "name": "website_quote_packaging_run",
+      "toolbox": "website_quote_packaging_run"
+    }
+  ]
+}

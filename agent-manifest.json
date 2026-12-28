@@ -1,0 +1,82 @@
+{
+  "brand": "LocalSupply Mesh — Buyer Hub",
+  "networks": [
+    {
+      "name": "localsupply_buyer_hub",
+      "front_man": "procurement_coordinator",
+      "hocon": "./localsupply_buyer_hub.network.json",
+      "description": "Decentralized small-business procurement coordinator that discovers peer supplier agent sites, negotiates multi-vendor bundles within budget, and enforces human-approved sly_data privacy gates.",
+      "tags": [
+        "agentified-website",
+        "procurement",
+        "multi-site-mesh",
+        "oaw-devtools"
+      ],
+      "sample_queries": [
+        "I need 200 eco-friendly opening gift kits (coffee beans + custom boxes + same-day local courier) under $600 total by Friday.",
+        "Compare quotes from RoastCraft Studio and GreenBox Works for 200 units and ask for bulk discounts.",
+        "Schedule Thursday delivery with SwiftBike Local once the total fits under $600."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Requires explicit per-origin visitor consent before fetching any peer manifest or network definition."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "localsupply_buyer_hub",
+    "front_man": "procurement_coordinator",
+    "available": false,
+    "reason": "Static browser-native bundle; no server-side MCP facade required."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "localsupply_buyer_hub",
+        "front_man": "procurement_coordinator",
+        "aliases": [
+          "localsupply_buyer_hub",
+          "procurement_coordinator"
+        ],
+        "url": "https://solxnp.github.io/localsupply-mesh/localsupply_buyer_hub"
+      }
+    ],
+    "imports": [
+      "roastcraft_studio",
+      "greenbox_works",
+      "swiftbike_local"
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_buyer_state",
+      "evaluate_bundle_budget",
+      "confirm_purchase_order"
+    ]
+  }
+}

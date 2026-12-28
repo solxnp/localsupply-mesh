@@ -1,0 +1,75 @@
+{
+  "brand": "GreenBox Works — Eco Packaging Peer",
+  "networks": [
+    {
+      "name": "greenbox_works",
+      "front_man": "packaging_estimator_agent",
+      "hocon": "./greenbox_works.network.json",
+      "description": "Peer agent site for GreenBox Works. Quotes recycled kraft custom gift boxes, soy-ink print lead times, and eco-template die fee waivers without collecting buyer private data.",
+      "tags": [
+        "agentified-website",
+        "peer-supplier",
+        "eco-packaging"
+      ],
+      "sample_queries": [
+        "Quote 200 recycled kraft gift boxes with custom logo stamp ready by Thursday morning.",
+        "Can we waive the plate setup fee by using a standard eco die template?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Standalone supplier peer site; initiates no outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "greenbox_works",
+    "front_man": "packaging_estimator_agent",
+    "available": false,
+    "reason": "Static peer bundle running in caller browser."
+  },
+  "theme": {
+    "primary": "#166534"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "greenbox_works",
+        "front_man": "packaging_estimator_agent",
+        "aliases": [
+          "greenbox_works",
+          "packaging_estimator_agent"
+        ],
+        "url": "https://solxnp.github.io/localsupply-mesh/peers/greenbox/greenbox_works"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_packaging_catalog",
+      "quote_packaging_run"
+    ]
+  }
+}

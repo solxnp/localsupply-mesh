@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalSupply Mesh — Open Agentic Web Procurement Hub + OAW-DevTools</title>
+  <meta name="description" content="Decentralized small-business procurement mesh built strictly on Open Agentic Web MVP Profile 0.3, featuring cross-site agent discovery, multi-round negotiation, deny-by-default sly_data privacy gates, BYOK + Instant Demo Mode, and reusable OAW-DevTools." />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./devtools/oaw-devtools.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">LM</div>
+      <div>
+        <div class="brand-name">LocalSupply Mesh <span class="spec-pill">OAW MVP 0.3</span></div>
+        <div class="brand-sub">Harbor &amp; Bean Cafe · Decentralized Buyer Hub (Pure Browser-Native Static App)</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch" role="group" aria-label="Inference mode">
+        <button id="mode-demo-btn" class="mode-btn active" type="button">Instant Live Demo Mode</button>
+        <button id="mode-byok-btn" class="mode-btn" type="button">BYOK Live LLM</button>
+      </div>
+      <button id="open-byok-btn" class="btn ghost" type="button">BYOK Settings</button>
+      <button id="toggle-devtools-btn" class="btn outline" type="button" aria-expanded="true">Hide OAW-DevTools</button>
+    </div>
+  </header>
+
+  <main class="layout" id="app-layout">
+    <section class="workspace">
+      <!-- Mesh Status Strip -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Peer Supplier Mesh (3 Independent Agentic Microsites)</h2>
+            <p class="muted">Zero SaaS intermediary. Each supplier publishes its own <code>agent-manifest.json</code> &amp; Neuro SAN JSON network, discovered via <code>links.json</code> and executed locally in your browser.</p>
+          </div>
+          <a class="link-chip" href="./agent-manifest.json" target="_blank">Buyer Manifest ↗</a>
+        </div>
+
+        <div class="peer-grid" id="peer-grid">
+          <article class="peer-card" data-peer="roastcraft_studio">
+            <div class="peer-top">
+              <span class="dot amber"></span>
+              <strong>RoastCraft Studio</strong>
+              <span class="peer-status" id="status-roastcraft_studio">Idle</span>
+            </div>
+            <p class="peer-desc">Specialty Coffee Roastery · Ethiopia Yirgacheffe 100g eco pouches</p>
+            <div class="peer-meta">
+              <span class="tag green">0 sly_data</span>
+              <a href="./peers/roastcraft/index.html" target="_blank">Open Peer Site ↗</a>
+            </div>
+          </article>
+
+          <article class="peer-card" data-peer="greenbox_works">
+            <div class="peer-top">
+              <span class="dot green"></span>
+              <strong>GreenBox Works</strong>
+              <span class="peer-status" id="status-greenbox_works">Idle</span>
+            </div>
+            <p class="peer-desc">Eco Packaging &amp; Soy-Ink Print · 100% FSC recycled kraft gift boxes</p>
+            <div class="peer-meta">
+              <span class="tag green">0 sly_data</span>
+              <a href="./peers/greenbox/index.html" target="_blank">Open Peer Site ↗</a>
+            </div>
+          </article>
+
+          <article class="peer-card" data-peer="swiftbike_local">
+            <div class="peer-top">
+              <span class="dot blue"></span>
+              <strong>SwiftBike Local</strong>
+              <span class="peer-status" id="status-swiftbike_local">Idle</span>
+            </div>
+            <p class="peer-desc">Zero-Emission Cargo E-Bike Courier · Consolidated same-day relay</p>
+            <div class="peer-meta">
+              <span class="tag blue">Gated sly_data</span>
+              <a href="./peers/swiftbike/index.html" target="_blank">Open Peer Site ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Procurement Composer -->
+      <section class="card composer-card">
+        <div class="card-head">
+          <div>
+            <h2>Buyer Request Composer</h2>
+            <p class="muted">Describe what Harbor &amp; Bean Cafe needs. The browser runtime orchestrates cross-site discovery, budget analysis, multi-round negotiation, and human-approved privacy release.</p>
+          </div>
+          <span class="mode-indicator" id="active-mode-badge">Mode: Instant Live Demo (Real Protocol Runtime · No API Key Needed)</span>
+        </div>
+
+        <label class="sr-only" for="prompt-input">Procurement Request</label>
+        <textarea id="prompt-input" rows="2">I need 200 eco-friendly opening gift kits (coffee beans + custom boxes + same-day local courier) under $600 total by Friday.</textarea>
+
+        <div class="composer-bar">
+          <div class="quick-prompts">
+            <button type="button" class="chip-btn" data-prompt="I need 200 eco-friendly opening gift kits (coffee beans + custom boxes + same-day local courier) under $600 total by Friday.">200 Kits · $600 Cap (Default)</button>
+            <button type="button" class="chip-btn" data-prompt="I need 250 eco-friendly gift kits (coffee beans + custom boxes + local courier) under $750 total by Friday.">250 Kits · $750 Cap</button>
+          </div>
+          <div class="composer-actions">
+            <label class="checkbox-label" title="Unchecked = prompt per peer origin (strictest §3.2 demonstration)">
+              <input type="checkbox" id="fast-origin-consent" />
+              <span>Remember peer discovery approvals</span>
+            </label>
+            <button id="run-btn" class="btn primary" type="button">Run Decentralized Procurement →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Execution Timeline + Negotiation Comparison -->
+      <section class="two-col">
+        <section class="card">
+          <div class="card-head">
+            <h2>Multi-Round Negotiation Board</h2>
+            <span class="muted small" id="run-phase-label">Ready</span>
+          </div>
+
+          <div class="rounds-grid">
+            <div class="round-box" id="round1-box">
+              <div class="round-head">
+                <strong>Round 1 · Initial Quotes</strong>
+                <span class="pill neutral" id="r1-badge">Pending</span>
+              </div>
+              <ul class="line-items" id="r1-lines">
+                <li><span>RoastCraft Studio</span><span>—</span></li>
+                <li><span>GreenBox Works</span><span>—</span></li>
+                <li><span>SwiftBike Local</span><span>—</span></li>
+              </ul>
+              <div class="round-total">
+                <span>Total</span>
+                <strong id="r1-total">—</strong>
+              </div>
+            </div>
+
+            <div class="round-box highlight" id="round2-box">
+              <div class="round-head">
+                <strong>Round 2 · Autonomous Negotiation</strong>
+                <span class="pill neutral" id="r2-badge">Pending</span>
+              </div>
+              <ul class="line-items" id="r2-lines">
+                <li><span>RoastCraft (Co-op Tier)</span><span>—</span></li>
+                <li><span>GreenBox (Eco-Template #4)</span><span>—</span></li>
+                <li><span>SwiftBike (2-Stop Relay)</span><span>—</span></li>
+              </ul>
+              <div class="round-total">
+                <span>Negotiated Total</span>
+                <strong id="r2-total">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="output-box" id="summary-output">
+            <p class="muted">Click <strong>Run Decentralized Procurement</strong> above to watch the browser runtime load 3 peer agent manifests, negotiate a $95.00 discount ($673 → $578), enforce the <code>sly_data</code> human consent gate, and issue a confirmed receipt.</p>
+          </div>
+        </section>
+
+        <!-- Local Private Vault Inspector -->
+        <section class="card vault-card">
+          <div class="card-head">
+            <h2>Buyer Private Vault (<code>sly_data</code>)</h2>
+            <span class="tag red">Deny-by-Default</span>
+          </div>
+          <p class="muted small">Held strictly in local browser memory. Never placed in LLM prompts or shared with peer origins unless explicitly approved per destination network.</p>
+
+          <ul class="vault-list" id="vault-list">
+            <li>
+              <div><code>delivery_address</code><small>742 Evergreen Terrace, Suite 2B, Portland, OR</small></div>
+              <span class="vault-state" data-field="delivery_address">Held Locally</span>
+            </li>
+            <li>
+              <div><code>recipient_phone</code><small>+1-503-555-0194</small></div>
+              <span class="vault-state" data-field="recipient_phone">Held Locally</span>
+            </li>
+            <li>
+              <div><code>delivery_window</code><small>Thursday 14:00-17:00</small></div>
+              <span class="vault-state" data-field="delivery_window">Held Locally</span>
+            </li>
+            <li class="locked">
+              <div><code>tax_id</code><small>US-EIN-88-4029173</small></div>
+              <span class="vault-state locked">Never Shared</span>
+            </li>
+            <li class="locked">
+              <div><code>corporate_card_last4</code><small>•••• 4242</small></div>
+              <span class="vault-state locked">Never Shared</span>
+            </li>
+          </ul>
+
+          <div class="receipt-panel hidden" id="receipt-panel">
+            <div class="receipt-title">Confirmed Purchase Order Receipt</div>
+            <div id="receipt-body"></div>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <!-- Collapsible Reusable OAW-DevTools Drawer -->
+    <aside class="devtools-drawer" id="devtools-drawer" aria-label="OAW-DevTools Inspector"></aside>
+  </main>
+
+  <!-- BYOK Settings Modal (§4 Pluggable Inference) -->
+  <div class="modal-backdrop hidden" id="byok-modal" role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="byok-title">BYOK Router Configuration (§4 Pluggable Inference)</h3>
+        <button class="icon-close" id="close-byok-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="muted small">Your API key stays exclusively in origin-scoped <code>localStorage</code> and is sent ONLY to the selected LLM router — never to peer sites, manifests, prompts, or DevTools traces.</p>
+
+      <div class="form-group">
+        <label for="byok-provider">Provider Preset</label>
+        <select id="byok-provider">
+          <option value="openai">OpenAI (https://api.openai.com/v1)</option>
+          <option value="otari">Mozilla Otari (https://api.otari.ai/api/v1)</option>
+          <option value="openrouter">OpenRouter (https://openrouter.ai/api/v1)</option>
+          <option value="gemini">Google Gemini (OpenAI-compatible endpoint)</option>
+          <option value="anthropic">Anthropic Claude (Direct Browser Access)</option>
+          <option value="custom">Custom OpenAI-Compatible Router</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="byok-base-url">Router Base URL</label>
+        <input id="byok-base-url" type="url" value="https://api.openai.com/v1" />
+      </div>
+
+      <div class="form-group">
+        <label for="byok-model">Model Name</label>
+        <input id="byok-model" type="text" value="gpt-4.1-mini" />
+      </div>
+
+      <div class="form-group">
+        <label for="byok-key">API Key (Stored locally in this browser only)</label>
+        <input id="byok-key" type="password" placeholder="sk-... / AIza... / sk-ant-..." autocomplete="off" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="delete-byok-btn" class="btn danger" type="button">Delete Stored Key</button>
+        <div class="spacer"></div>
+        <button id="save-byok-btn" class="btn primary" type="button">Save &amp; Enable BYOK Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Runtime Consent & Confirmation Modal (§3.1, §3.2, §5) -->
+  <div class="modal-backdrop hidden" id="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="modal consent-modal">
+      <div class="modal-head">
+        <span class="consent-badge" id="consent-badge">TRUST BOUNDARY</span>
+        <h3 id="consent-title">User Approval Required</h3>
+      </div>
+      <div id="consent-body" class="consent-body"></div>
+      <div class="modal-actions">
+        <button id="consent-deny-btn" class="btn danger" type="button">Deny / Cancel</button>
+        <div class="spacer"></div>
+        <button id="consent-approve-btn" class="btn primary" type="button">Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./runtime/buyer-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "networks": {
+    "localsupply_buyer_hub": {
+      "roastcraft_studio": "https://solxnp.github.io/localsupply-mesh/peers/roastcraft/roastcraft_studio",
+      "greenbox_works": "https://solxnp.github.io/localsupply-mesh/peers/greenbox/greenbox_works",
+      "swiftbike_local": "https://solxnp.github.io/localsupply-mesh/peers/swiftbike/swiftbike_local"
+    }
+  }
+}

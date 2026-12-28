@@ -1,0 +1,338 @@
+/* OAW-DevTools — Standalone Reusable Stylesheet (Zero Dependencies) */
+.oaw-dt-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0b1120;
+  color: #e2e8f0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  border-left: 1px solid #1e293b;
+}
+
+.oaw-dt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #1e293b;
+  background: #0f172a;
+}
+
+.oaw-dt-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.oaw-dt-ver {
+  font-size: 10px;
+  font-weight: 600;
+  background: #134e4a;
+  color: #5eead4;
+  padding: 2px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+}
+
+.oaw-dt-sub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.oaw-dt-pill {
+  font-size: 11px;
+  background: #064e3b;
+  color: #6ee7b7;
+  border: 1px solid #047857;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.oaw-dt-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.oaw-dt-tab {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 9px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.oaw-dt-tab.active {
+  color: #2dd4bf;
+  border-bottom-color: #2dd4bf;
+  background: #111827;
+}
+
+.oaw-dt-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.oaw-dt-pane {
+  display: none;
+}
+
+.oaw-dt-pane.active {
+  display: block;
+}
+
+.oaw-dt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.oaw-dt-chip {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.oaw-dt-chip:hover {
+  border-color: #2dd4bf;
+  color: #f8fafc;
+}
+
+.oaw-dt-input-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.oaw-dt-input-row input {
+  flex: 1;
+  background: #020617;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.oaw-dt-btn {
+  background: #0d9488;
+  color: #f8fafc;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.oaw-dt-btn:hover {
+  background: #0f766e;
+}
+
+.oaw-dt-btn.secondary {
+  background: #1e293b;
+  border: 1px solid #334155;
+  text-align: left;
+}
+
+.oaw-dt-btn.secondary:hover {
+  border-color: #2dd4bf;
+}
+
+.oaw-dt-summary {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.oaw-dt-counts {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-left: auto;
+}
+
+.oaw-dt-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.oaw-dt-badge.pass { background: #064e3b; color: #6ee7b7; }
+.oaw-dt-badge.warn { background: #78350f; color: #fcd34d; }
+.oaw-dt-badge.fail { background: #7f1d1d; color: #fca5a5; }
+.oaw-dt-badge.info { background: #1e3a8a; color: #93c5fd; }
+
+.oaw-dt-check {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+}
+
+.oaw-dt-check-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.oaw-dt-check-title {
+  font-weight: 600;
+  color: #f1f5f9;
+  font-size: 12px;
+}
+
+.oaw-dt-spec {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.oaw-dt-check-detail {
+  color: #94a3b8;
+  font-size: 11.5px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.oaw-dt-budget {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.oaw-dt-budget > div {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oaw-dt-budget span {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.oaw-dt-budget strong {
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.oaw-dt-graph {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 6px;
+  margin-bottom: 10px;
+}
+
+.oaw-dt-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.oaw-dt-section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin: 8px 0 6px;
+  font-weight: 700;
+}
+
+.oaw-dt-banner {
+  background: #0f172a;
+  border: 1px solid #1e3a8a;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oaw-dt-banner span {
+  font-size: 11.5px;
+  color: #93c5fd;
+}
+
+.oaw-dt-log-item {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 7px;
+}
+
+.oaw-dt-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.oaw-dt-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #5eead4;
+  font-weight: 600;
+}
+
+.oaw-dt-time {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.oaw-dt-pre {
+  margin: 0;
+  background: #020617;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+  overflow-x: auto;
+  max-height: 150px;
+}
+
+.oaw-dt-help {
+  margin: 0 0 10px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.oaw-dt-safety-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 10px;
+}
