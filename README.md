@@ -4,10 +4,10 @@
 
 [![Spec](https://img.shields.io/badge/OAW_Spec-MVP_Profile_0.3-0d9488)](#oaw-mvp-03-conformance)
 [![Stack](https://img.shields.io/badge/Runtime-Pure_Static_HTML%2FES_Modules-2563eb)](#architecture)
-[![Demo](https://img.shields.io/badge/YouTube_Demo-50s_Walkthrough-dc2626)](https://youtu.be/pq3ex6VdPJM)
+[![Demo](https://img.shields.io/badge/YouTube_Demo-59s_Walkthrough-dc2626)](https://youtu.be/l7-dDQR4D38)
 [![License](https://img.shields.io/badge/License-MIT-22c55e)](./LICENSE)
 
-**Live Agentic Hub:** [https://solxnp.github.io/localsupply-mesh/](https://solxnp.github.io/localsupply-mesh/) · **Video Demo:** [https://youtu.be/pq3ex6VdPJM](https://youtu.be/pq3ex6VdPJM)
+**Live Agentic Hub:** [https://solxnp.github.io/localsupply-mesh/](https://solxnp.github.io/localsupply-mesh/) · **Video Demo:** [https://youtu.be/l7-dDQR4D38](https://youtu.be/l7-dDQR4D38)
 
 ---
 
