@@ -3,68 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RoastCraft Studio — Open Agentic Web Peer</title>
+  <title>RoastCraft Studio · Open Agentic Web Supplier Microsite</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --accent:#d97706; --text:#f8fafc; --muted:#94a3b8; --border:#334155; }
+    :root { --bg:#0c0907; --surface:#18120e; --accent:#d97706; --text:#fafaf9; --muted:#a8a29e; --border:#2f241d; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:2rem; line-height:1.6; }
-    .wrap { max-width:860px; margin:0 auto; }
-    .badge { display:inline-block; background:#78350f; color:#fde68a; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; letter-spacing:0.03em; }
-    h1 { margin:0.6rem 0 0.3rem; font-size:1.9rem; }
-    .sub { color:var(--muted); margin-bottom:1.5rem; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; font-variant-numeric:tabular-nums; background:var(--bg); color:var(--text); padding:1.75rem 1.5rem 5rem; line-height:1.55; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding-bottom:1.1rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+    .brand { font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; }
+    .nav-actions { display:flex; flex-wrap:wrap; gap:0.6rem; }
+    h1 { margin:0 0 0.45rem; font-size:2.1rem; letter-spacing:-0.03em; }
+    h2 { margin:0 0 0.5rem; font-size:1.15rem; }
+    .sub { color:var(--muted); margin:0 0 1.4rem; max-width:65ch; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1.25rem 0; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.1rem; }
-    .card h3 { margin:0 0 0.4rem; color:#fcd34d; font-size:1rem; }
-    .price { font-size:1.5rem; font-weight:700; margin:0.35rem 0; }
-    .links { display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.5rem; }
-    a.btn { background:#334155; color:#f8fafc; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.88rem; border:1px solid #475569; }
-    a.btn.primary { background:var(--accent); border-color:var(--accent); color:#0f172a; font-weight:600; }
-    pre { background:#020617; border:1px solid var(--border); padding:1rem; border-radius:10px; overflow:auto; font-size:0.82rem; color:#cbd5e1; }
+    .pane { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:1.15rem; }
+    .pane h3 { margin:0 0 0.35rem; color:#fcd34d; font-size:0.98rem; }
+    .price { font-size:1.55rem; font-weight:700; margin:0.3rem 0; }
+    .btn, a.btn { background:#271d17; color:#fafaf9; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.86rem; font-weight:600; border:1px solid #443327; cursor:pointer; }
+    .btn.primary, a.btn.primary { background:var(--accent); border-color:var(--accent); color:#140c04; }
+    .sandbox { background:var(--surface); border:1px solid #493322; border-radius:12px; padding:1.2rem; margin:1.4rem 0; }
+    textarea { width:100%; background:#080605; border:1px solid #443327; color:var(--text); border-radius:8px; padding:0.7rem; font-family:inherit; font-size:0.9rem; margin-top:0.5rem; }
+    .bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.65rem; }
+    .samples { display:flex; flex-wrap:wrap; gap:0.45rem; }
+    .chip { background:#261c15; color:#e7e5e4; border:1px solid #443327; border-radius:6px; padding:0.32rem 0.65rem; font-size:0.8rem; cursor:pointer; }
+    .out { margin-top:0.9rem; background:#080605; border:1px solid var(--border); border-radius:9px; padding:0.9rem; font-size:0.88rem; }
+    .peer-turn { border-top:1px solid var(--border); padding-top:0.65rem; margin-top:0.65rem; }
+    .peer-turn:first-child { border-top:none; padding-top:0; margin-top:0; }
+    .peer-q { color:#fcd34d; font-size:0.82rem; font-weight:600; margin-bottom:0.35rem; }
+    .peer-a h3 { margin:0 0 0.4rem; font-size:0.95rem; color:#fde68a; }
+    .peer-a ul { margin:0.35rem 0 0 1.1rem; padding:0; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#271d17; color:#fde68a; padding:1px 5px; border-radius:4px; font-size:0.86em; }
+    pre, .peer-pre { background:#080605; border:1px solid var(--border); padding:0.95rem; border-radius:9px; overflow:auto; font-size:0.8rem; color:#d6d3d1; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(5,4,3,0.82); display:grid; place-items:center; z-index:9995; padding:1rem; }
+    .modal { width:100%; max-width:480px; background:#18120e; border:1px solid #574132; border-radius:12px; padding:1.2rem; }
+    .fg { margin-bottom:0.75rem; }
+    .fg label { display:block; font-size:0.8rem; color:#d6d3d1; margin-bottom:0.25rem; }
+    .fg input, .fg select { width:100%; background:#080605; border:1px solid #443327; color:var(--text); border-radius:7px; padding:0.5rem 0.65rem; font-size:0.86rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="badge">OAW MVP 0.3 PEER NODE · roastcraft_studio</span>
-    <h1>RoastCraft Studio</h1>
-    <p class="sub">Independent specialty coffee roastery in Portland, OR. Publishes an open, declarative agent network that buyer hubs can discover and run directly in their own browser — zero SaaS intermediary, zero private customer data collected.</p>
+    <header class="topbar">
+      <div class="brand">RoastCraft Studio · <code>roastcraft_studio</code></div>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Buyer Hub</a>
+        <button id="open-byok-btn" class="btn" type="button" aria-controls="byok-modal">AI Model Settings (BYOK)</button>
+        <a class="btn" href="./agent-manifest.json" target="_blank" rel="noopener">Manifest ↗</a>
+        <a class="btn" href="./roastcraft_studio.network.json" target="_blank" rel="noopener">Network JSON ↗</a>
+      </div>
+    </header>
+
+    <h1>Single-origin specialty roasting published directly to the Open Agentic Web</h1>
+    <p class="sub">Portland micro-roastery exposing grounded batch inventory and community co-op pricing via declarative Neuro SAN agents — zero marketplace commission and zero private customer data collected.</p>
 
     <div class="grid">
-      <div class="card">
+      <div class="pane">
         <h3>Standard Wholesale Tier</h3>
-        <div class="price">$1.95 <small style="font-size:0.8rem;color:var(--muted)">/ 100g pouch</small></div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">Ethiopia Yirgacheffe compostable valve pouches. Ready Wednesday 15:00. 200 units = $390.00.</p>
+        <div class="price">$1.95 <small style="font-size:0.82rem;color:var(--muted)">/ 100g pouch</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">Ethiopia Yirgacheffe compostable valve pouches. Ready Wednesday 15:00. 200 units = $390.00.</p>
       </div>
-      <div class="card">
+      <div class="pane">
         <h3>Community Co-op Batch Tier</h3>
-        <div class="price">$1.65 <small style="font-size:0.8rem;color:var(--muted)">/ 100g pouch</small></div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">Minimum 150 units on Tuesday batch roast. Ready Wednesday 17:00. 200 units = $330.00 (save $60).</p>
+        <div class="price">$1.65 <small style="font-size:0.82rem;color:var(--muted)">/ 100g pouch</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">150+ units on Tuesday shared roast. Ready Wednesday 17:00. 200 units = $330.00 (saves $60.00).</p>
       </div>
-      <div class="card">
-        <h3>Privacy Boundary</h3>
-        <div class="price" style="color:#34d399">0 sly_data</div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">Deny-by-default. Never requests customer address, phone, or tax ID. Pickup at SE Industrial Dock Bay 3.</p>
+      <div class="pane">
+        <h3>Zero-Knowledge Boundary</h3>
+        <div class="price" style="color:#4ade80">0 sly_data</div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">Deny-by-default. Never requests customer street address, phone, or tax ID. Dock pickup at Bay 3.</p>
       </div>
     </div>
 
-    <div class="links">
-      <a class="btn primary" href="../../index.html">← Return to Buyer Hub</a>
-      <a class="btn" href="./agent-manifest.json" target="_blank">View agent-manifest.json</a>
-      <a class="btn" href="./roastcraft_studio.network.json" target="_blank">View roastcraft_studio.network.json</a>
-      <a class="btn" href="./links.json" target="_blank">View links.json</a>
-    </div>
+    <section class="sandbox" aria-label="RoastCraft live agent console">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2>Query <code>roastery_sales_agent</code> directly</h2>
+        <span id="peer-mode-label" style="font-size:0.8rem;color:#fcd34d">Mode: Instant Grounded Demo</span>
+      </div>
+      <textarea id="peer-input" data-agent-check="input" rows="2">Can you offer a community co-op batch discount for 200 eco-friendly 100g coffee pouches?</textarea>
+      <div class="bar">
+        <div class="samples">
+          <button type="button" class="chip" data-sample="Quote 200 eco-friendly 100g single-origin coffee pouches at standard tier.">Standard 200 pouches</button>
+          <button type="button" class="chip" data-sample="Can you offer a community co-op batch discount for 200 units?">Negotiate Co-op Tier (-$60)</button>
+        </div>
+        <button id="peer-send-btn" data-agent-check="send" class="btn primary" type="button">Run Grounded Quote →</button>
+      </div>
+      <div id="peer-output" class="out">Click <strong>Run Grounded Quote</strong> or configure a BYOK key to invoke <code>roastery_sales_agent</code> + <code>roast_tier_negotiator</code>.</div>
+    </section>
 
-    <h3 style="margin-top:1.75rem">Published Network Metadata</h3>
+    <h2>Published <code>agent-manifest.json</code></h2>
     <pre id="manifest-preview">Loading ./agent-manifest.json...</pre>
   </div>
+
+  <div class="modal-backdrop hidden" id="byok-modal" hidden role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 id="byok-title" style="margin:0">AI Model Settings (BYOK)</h3>
+        <button id="close-byok-btn" class="btn" type="button">×</button>
+      </div>
+      <div class="fg">
+        <label for="byok-provider">Provider</label>
+        <select id="byok-provider">
+          <option value="openai">OpenAI</option>
+          <option value="otari">Mozilla Otari (US)</option>
+          <option value="otari_eu">Mozilla Otari (EU)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="groq">Groq</option>
+          <option value="custom">Custom Router</option>
+        </select>
+      </div>
+      <div class="fg"><label for="byok-base-url">Router Base URL</label><input id="byok-base-url" type="url" value="https://api.openai.com/v1" /></div>
+      <div class="fg"><label for="byok-model">Model</label><input id="byok-model" type="text" value="gpt-5.5" /></div>
+      <div class="fg"><label for="byok-key">API Key</label><input id="byok-key" data-agent-check="key" type="password" placeholder="sk-proj-... / otk_... / AIza..." autocomplete="off" /></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <button id="delete-byok-btn" class="btn" type="button">Clear Key</button>
+        <button id="save-byok-btn" data-agent-check="key-save" class="btn primary" type="button">Save &amp; Apply Key</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="consent-modal" hidden role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="consent-title" style="margin-top:0">Approval required</h3>
+      <div id="consent-body"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <button id="consent-deny-btn" data-d="decline" class="btn" type="button">Cancel</button>
+        <button id="consent-approve-btn" class="btn primary" type="button">Allow</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    fetch("./agent-manifest.json")
-      .then((r) => r.json())
-      .then((data) => {
-        document.getElementById("manifest-preview").textContent = JSON.stringify(data, null, 2);
-      })
-      .catch((err) => {
-        document.getElementById("manifest-preview").textContent = "Error loading manifest: " + err.message;
-      });
+    import { bootPeerMicrosite } from "../../runtime/peer-app.js";
+    import { registerActions } from "./site-actions.js";
+    bootPeerMicrosite(registerActions);
   </script>
+  <!-- 1-Line Drop-In OAW-DevTools SDK Demonstration -->
+  <script type="module" src="../../devtools/oaw-devtools.js" data-oaw-inspector></script>
 </body>
 </html>

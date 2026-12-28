@@ -70,6 +70,12 @@
     "agentTools": [
       "get_roastery_catalog",
       "quote_coffee_order"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "get_roastery_catalog",
+        "quote_coffee_order"
+      ]
+    }
   }
 }

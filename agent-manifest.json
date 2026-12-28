@@ -77,6 +77,15 @@
       "get_buyer_state",
       "evaluate_bundle_budget",
       "confirm_purchase_order"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "get_buyer_state",
+        "evaluate_bundle_budget"
+      ],
+      "irreversible": [
+        "confirm_purchase_order"
+      ]
+    }
   }
 }

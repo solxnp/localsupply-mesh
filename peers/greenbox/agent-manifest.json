@@ -70,6 +70,12 @@
     "agentTools": [
       "get_packaging_catalog",
       "quote_packaging_run"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "get_packaging_catalog",
+        "quote_packaging_run"
+      ]
+    }
   }
 }

@@ -71,6 +71,15 @@
       "get_courier_rates",
       "quote_relay_delivery",
       "reserve_dispatch_slot"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "get_courier_rates",
+        "quote_relay_delivery"
+      ],
+      "irreversible": [
+        "reserve_dispatch_slot"
+      ]
+    }
   }
 }

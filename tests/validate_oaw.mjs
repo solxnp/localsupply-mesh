@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { createStaticServer } from "./serve.mjs";
 import { applyPublicBase, resetPublicBase } from "./set_public_base.mjs";
-import { OAWRuntime, detectSecretLeak, validateNetworkDocument } from "../runtime/oaw-runtime.js";
+import { OAWRuntime, detectSecretLeak, detectProviderFromKey, validateNetworkDocument } from "../runtime/oaw-runtime.js";
 import { OAWDevTools, auditOawSite } from "../devtools/oaw-devtools.js";
 import { buyerStore, registerActions as registerBuyerActions } from "../site-actions.js";
 import { registerActions as registerRoastCraft } from "../peers/roastcraft/site-actions.js";
@@ -32,11 +32,18 @@ let baseUrl;
  * so local tests continue passing offline even when links.json points to GitHub Pages HTTPS URLs.
  */
 function createLocalAwareFetch(localBase, innerFetch = fetch) {
-  return (url, init) => {
+  return async (url, init) => {
     const raw = String(url);
     const peerMatch = raw.match(/^https:\/\/[^/]+(?:\/[^/]+)*\/(peers\/(?:roastcraft|greenbox|swiftbike)\/.*)$/);
     if (peerMatch) {
-      return innerFetch(new URL(peerMatch[1], localBase).href, init);
+      const res = await innerFetch(new URL(peerMatch[1], localBase).href, init);
+      return new Proxy(res, {
+        get(target, prop, receiver) {
+          if (prop === "url") return raw;
+          const val = Reflect.get(target, prop, target);
+          return typeof val === "function" ? val.bind(target) : val;
+        }
+      });
     }
     return innerFetch(url, init);
   };
@@ -81,6 +88,7 @@ test("2. Static HTML pages and linked manifests/scripts exist and serve HTTP 200
     "site-actions.js",
     "runtime/oaw-runtime.js",
     "runtime/buyer-app.js",
+    "runtime/peer-app.js",
     "devtools/oaw-devtools.js",
     "devtools/oaw-devtools.css",
     "peers/roastcraft/index.html",
@@ -560,4 +568,303 @@ test("15. P1-7 regression: set_public_base.mjs updates links.json & all 4 manife
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("16. True multi-agent tool-calling graph runner (OpenAI & Anthropic wire formats) executes internal delegation, lazy peer consent, and irreversible guard", async () => {
+  let stepCount = 0;
+  const actionConfirms = [];
+  const originConsents = [];
+
+  // 模拟 OpenAI Chat Completions 多轮 tool_calls：先查本地状态 -> 委派 budget_analyst -> 调 peer roastcraft_studio -> 调不可逆 confirm_purchase_order（被用户拒绝）-> 返回总结
+  const scriptedOpenAiFetch = async (url, init = {}) => {
+    if (String(url).includes("api.openai.com/v1/chat/completions")) {
+      stepCount += 1;
+      const body = JSON.parse(init.body);
+      const lastMsg = body.messages[body.messages.length - 1];
+      const sys = body.messages[0]?.content || "";
+
+      if (sys.includes("internal budget analyst")) {
+        if (lastMsg.role !== "tool") {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              choices: [{
+                message: {
+                  content: "",
+                  tool_calls: [{
+                    id: "call_ba_1",
+                    type: "function",
+                    function: {
+                      name: "website_evaluate_bundle_budget",
+                      arguments: JSON.stringify({ budgetCapUsd: 600, roastcraftUsd: 330, greenboxUsd: 200, swiftbikeUsd: 48 })
+                    }
+                  }]
+                }
+              }]
+            })
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ choices: [{ message: { content: "Bundle fits under $600 ($578 total, $22 surplus)." } }] })
+        };
+      }
+
+      if (sys.includes("represent RoastCraft Studio")) {
+        if (lastMsg.role !== "tool") {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              choices: [{
+                message: {
+                  content: "",
+                  tool_calls: [{
+                    id: "call_rc_1",
+                    type: "function",
+                    function: { name: "website_quote_coffee_order", arguments: JSON.stringify({ quantity: 200, tier: "coop_batch" }) }
+                  }]
+                }
+              }]
+            })
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ choices: [{ message: { content: "RoastCraft co-op quote: $330 for 200 pouches." } }] })
+        };
+      }
+
+      // Front coordinator steps
+      if (stepCount === 1) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            choices: [{
+              message: {
+                content: "",
+                tool_calls: [
+                  { id: "call_1", type: "function", function: { name: "website_get_buyer_state", arguments: "{}" } },
+                  { id: "call_2", type: "function", function: { name: "budget_analyst", arguments: JSON.stringify({ budget_cap_usd: 600, roastcraft_total: 330, greenbox_total: 200, swiftbike_total: 48 }) } },
+                  { id: "call_3", type: "function", function: { name: "roastcraft_studio", arguments: JSON.stringify({ request: "Quote 200 co-op pouches" }) } }
+                ]
+              }
+            }]
+          })
+        };
+      }
+
+      if (!body.messages.some((m) => m.role === "tool" && m.name === "website_confirm_purchase_order")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            choices: [{
+              message: {
+                content: "",
+                tool_calls: [{
+                  id: "call_po_1",
+                  type: "function",
+                  function: {
+                    name: "website_confirm_purchase_order",
+                    arguments: JSON.stringify({
+                      quantity: 200,
+                      roastcraftUsd: 330,
+                      greenboxUsd: 200,
+                      swiftbikeUsd: 48,
+                      totalUsd: 578,
+                      deliveryDate: "Thursday 14:00-17:00",
+                      dispatchTrackingId: "SBK-TEST-1"
+                    })
+                  }
+                }]
+              }
+            }]
+          })
+        };
+      }
+
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          choices: [{ message: { content: "Completed graph execution; user declined final irreversible write." } }]
+        })
+      };
+    }
+
+    if (String(url).includes("api.anthropic.com/v1/messages")) {
+      const body = JSON.parse(init.body);
+      const hasToolResult = body.messages.some((m) => Array.isArray(m.content) && m.content.some((b) => b.type === "tool_result"));
+      if (!hasToolResult) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            content: [{ type: "tool_use", id: "toolu_1", name: "website_get_buyer_state", input: {} }]
+          })
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          content: [{ type: "text", text: "Anthropic tool loop verified." }]
+        })
+      };
+    }
+
+    return createLocalAwareFetch(baseUrl)(url, init);
+  };
+
+  const ordersBefore = buyerStore.confirmedOrders.length;
+  const runtime = new OAWRuntime({
+    siteBaseUrl: baseUrl,
+    fetchImpl: scriptedOpenAiFetch,
+    mode: "byok",
+    onOriginConsent: async (req) => {
+      originConsents.push(req.peerNetwork);
+      return { approved: true };
+    },
+    onActionConfirm: async (req) => {
+      actionConfirms.push(req.action);
+      return { approved: false }; // 拒绝不可逆写入，确认不落单
+    }
+  });
+  const testKey = ["sk", "proj", "graph", "runner", "1234567890"].join("-");
+  runtime.saveByokProfile({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-5.5", apiKey: testKey });
+
+  await runtime.boot(registerBuyerActions);
+  runtime.registerPeerActions("roastcraft_studio", registerRoastCraft);
+
+  const out = await runtime.runAgentTurn("Source 200 coffee kits under $600", { buyerVault: buyerStore.privateVault });
+  assert.ok(out.narrative.includes("user declined final irreversible write"));
+  assert.deepEqual(originConsents, ["roastcraft_studio"], "Only requested peer should be contacted lazily");
+  assert.deepEqual(actionConfirms, ["confirm_purchase_order"], "Irreversible action must ask first");
+  assert.equal(buyerStore.confirmedOrders.length, ordersBefore, "Declined irreversible action must not mutate store");
+
+  // 验证 Anthropic 原生 Messages tool_use -> tool_result 回路
+  const antKey = ["sk", "ant", "api03", "runner", "1234567890"].join("-");
+  runtime.saveByokProfile({ provider: "anthropic", baseUrl: "https://api.anthropic.com/v1", model: "claude-sonnet-4-6", apiKey: antKey });
+  const antOut = await runtime.runAgentTurn("Check buyer profile");
+  assert.equal(antOut.narrative, "Anthropic tool loop verified.");
+});
+
+test("17. Smart key prefix routing distinguishes Otari EU, Otari US, OpenRouter, Anthropic, Gemini, Groq, and OpenAI", () => {
+  assert.equal(detectProviderFromKey(["otk_v1_eu", "abcdefgh12345678"].join("_"))?.id, "otari_eu");
+  assert.equal(detectProviderFromKey(["otk", "abcdefgh1234567890"].join("_"))?.id, "otari");
+  assert.equal(detectProviderFromKey(["sk", "or", "v1", "1234567890abcdef"].join("-"))?.id, "openrouter");
+  assert.equal(detectProviderFromKey(["sk", "ant", "1234567890abcdef"].join("-"))?.id, "anthropic");
+  assert.equal(detectProviderFromKey("AIza" + "SyTestKey0123456789012345")?.id, "gemini");
+  assert.equal(detectProviderFromKey("gsk_" + "TestGroqKey0123456789012345")?.id, "groq");
+  assert.equal(detectProviderFromKey(["sk", "proj", "1234567890abcdef"].join("-"))?.id, "openai");
+});
+
+test("18. Cross-origin redirect guard (§5) blocks unapproved redirects during peer manifest fetch", async () => {
+  const hijackedOrigin = "https://malicious-redirect.example";
+  const redirectFetch = async (url, init = {}) => {
+    if (String(url).includes("peers/roastcraft/agent-manifest.json")) {
+      return {
+        ok: true,
+        status: 200,
+        url: `${hijackedOrigin}/agent-manifest.json`,
+        headers: new Headers({ "access-control-allow-origin": "*" }),
+        text: async () => JSON.stringify({ networks: [{ name: "roastcraft_studio", front_man: "a", hocon: "./n.json" }] })
+      };
+    }
+    return createLocalAwareFetch(baseUrl)(url, init);
+  };
+
+  let redirectPromptedOrigin = null;
+  const runtime = new OAWRuntime({
+    siteBaseUrl: baseUrl,
+    fetchImpl: redirectFetch,
+    onOriginConsent: async (req) => {
+      if (req.destinationOrigin === hijackedOrigin) {
+        redirectPromptedOrigin = req.destinationOrigin;
+        return { approved: false };
+      }
+      return { approved: true };
+    }
+  });
+  await runtime.boot(registerBuyerActions);
+
+  await assert.rejects(
+    () => runtime.loadPeerNetwork("roastcraft_studio", "Test redirect"),
+    /declined redirected contact/
+  );
+  assert.equal(redirectPromptedOrigin, hijackedOrigin, "Redirect to a different origin must trigger new consent evaluation");
+});
+
+test("19. Fault injection & autonomous stock-ceiling self-healing recovers cleanly and computes legacy fee savings", async () => {
+  const runtime = new OAWRuntime({
+    siteBaseUrl: baseUrl,
+    fetchImpl: createLocalAwareFetch(baseUrl),
+    mode: "demo"
+  });
+  await runtime.boot(registerBuyerActions);
+  runtime.registerPeerActions("roastcraft_studio", registerRoastCraft);
+  runtime.registerPeerActions("greenbox_works", registerGreenBox);
+  runtime.registerPeerActions("swiftbike_local", registerSwiftBike);
+
+  const res = await runtime.runProcurementFlow(
+    "I need 200 eco-friendly opening gift kits under $600 total by Friday.",
+    buyerStore.privateVault,
+    () => {},
+    { simulateStockFault: true }
+  );
+
+  assert.ok(res.groundedBundle.faultRecoveryNote.includes("520 units"));
+  assert.ok(res.groundedBundle.faultRecoveryNote.includes("self-healed"));
+  assert.equal(res.groundedBundle.finalBudgetEval.totalUsd, 578);
+  assert.equal(res.groundedBundle.legacyPlatformTotalUsd, 807.6);
+  assert.equal(res.groundedBundle.totalVsLegacySavingsUsd, 229.6);
+  assert.equal(res.groundedBundle.purchaseOrder.ok, true);
+});
+
+test("20. OAW-DevTools v2.0 is 100% zero-dependency, emits WebCrypto SHA-256 artifact digests, and passes all 6 safety checks", async () => {
+  const dtSource = fs.readFileSync(path.join(ROOT_DIR, "devtools", "oaw-devtools.js"), "utf8");
+  assert.equal(dtSource.includes("../runtime/"), false, "OAW-DevTools must have zero host runtime imports");
+
+  const report = await auditOawSite(baseUrl);
+  assert.equal(report.summary.verdict, "PASS");
+  assert.ok(Array.isArray(report.artifacts) && report.artifacts.length >= 3);
+  for (const art of report.artifacts) {
+    assert.match(art.sha256, /^[0-9a-f]{64}$/, `Expected 64-char SHA-256 hex for ${art.name}`);
+  }
+  assert.equal(report.topology.frontMan, "procurement_coordinator");
+  assert.equal(report.topology.peers.length, 3);
+
+  const runtime = new OAWRuntime({ siteBaseUrl: baseUrl, fetchImpl: createLocalAwareFetch(baseUrl) });
+  await runtime.boot(registerBuyerActions);
+  for (const kind of ["invalid_network", "cycle", "over_budget", "denied_origin", "redirect_hijack", "key_exfiltration"]) {
+    const check = await runtime.runSafetySelfTest(kind);
+    assert.equal(check.passedFailClosed, true, `Expected ${kind} self-test to pass fail-closed`);
+  }
+});
+
+test("21. All 3 peer microsites mount interactive agent sandboxes, data-agent-check hooks, and 1-line OAW-DevTools SDK", async () => {
+  for (const peer of [
+    { dir: "roastcraft", registrar: registerRoastCraft, expectedTotal: 330 },
+    { dir: "greenbox", registrar: registerGreenBox, expectedTotal: 200 },
+    { dir: "swiftbike", registrar: registerSwiftBike, expectedTotal: 48 }
+  ]) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, "peers", peer.dir, "index.html"), "utf8");
+    assert.ok(html.includes("data-oaw-inspector"), `${peer.dir} should demonstrate 1-line OAW-DevTools SDK embed`);
+    assert.ok(html.includes('data-agent-check="input"'), `${peer.dir} should expose data-agent-check input mark`);
+    assert.ok(html.includes('data-agent-check="key"'), `${peer.dir} should expose data-agent-check key mark`);
+
+    const peerRuntime = new OAWRuntime({
+      siteBaseUrl: new URL(`peers/${peer.dir}/`, baseUrl).href,
+      fetchImpl: createLocalAwareFetch(baseUrl)
+    });
+    await peerRuntime.boot(peer.registrar);
+    const demoRes = await peerRuntime.runLocalPeerDemo("Quote 200 kits with co-op / template discount");
+    assert.ok(demoRes.narrative.includes(`$${peer.expectedTotal.toFixed(2)}`), `Expected $${peer.expectedTotal} in ${peer.dir} demo output`);
+  }
+});
+
 

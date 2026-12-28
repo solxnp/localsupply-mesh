@@ -22,9 +22,9 @@ Independent local shops (cafés, studios, bakeries) lose 15–30% in platform fe
 2. **Multi-Round Autonomous Negotiation in the Browser** — Given *"200 eco-friendly opening gift kits under $600 by Friday"*, the Buyer Hub discovers all 3 peer networks (after human origin consent), collects Round 1 quotes (**$673.00** — $73 over budget), delegates to its internal `budget_analyst`, and autonomously negotiates Round 2 co-op & eco-template discounts down to **$578.00** (**$22 under budget**, delivered Thursday).
 3. **Deny-by-Default `sly_data` Privacy Firewall** — `roastcraft_studio` and `greenbox_works` receive **0 private fields**. Only `swiftbike_local` requests `delivery_address`, `recipient_phone`, and `delivery_window` through a runtime-owned **Human Consent Card**. Sensitive vault fields (`tax_id`, `corporate_card_last4`) remain permanently withheld.
 4. **Zero-Friction Dual Inference Mode**:
-   - **BYOK Live LLM Mode (§4)**: Supports OpenAI, Mozilla Otari, OpenRouter, Google Gemini, Anthropic Claude, or any custom OpenAI-compatible router. Keys live strictly in origin-scoped `localStorage` with one-click deletion and **0% exposure to peer sites**.
-   - **Instant Live Demo Mode**: Judges can run the entire real protocol workflow (real manifest fetches, schema validation, origin consent, `sly_data` firewall, irreversible action confirmation, and DevTools telemetry) with **zero API key setup**.
-5. **Reusable Community Tooling — `OAW-DevTools` (`/devtools/`)**: A drop-in, zero-dependency protocol inspector that any OAW developer can embed in 3 lines to audit any site's `agent-manifest.json`, visualize live cross-site agent topology & execution budgets, audit `sly_data` boundaries, and trigger §6 fail-closed negative tests.
+   - **BYOK True Multi-Agent Graph Mode (§4)**: Runs the published Neuro SAN graph via real LLM tool-calling loops across OpenAI, Mozilla Otari (US & EU auto-routed), OpenRouter, Google Gemini, Anthropic Claude, Groq, or Hugging Face. Keys live strictly in origin-scoped `localStorage` with automatic prefix detection, one-click deletion, and **0% exposure to peer sites**.
+   - **Instant Live Demo Mode + Fault Self-Healing**: Judges can run the entire real protocol workflow (HTTP manifest fetches, WebCrypto SHA-256 verification, origin consent, multi-round negotiation, 520-unit stock-surge fault self-healing, `sly_data` firewall, irreversible action confirmation, and legacy 20%-commission savings comparison) with **zero API key setup**.
+5. **Reusable Community SDK — `OAW-DevTools v2.0` (`/devtools/`)**: A 100% standalone, zero-dependency protocol inspector that any OAW developer can drop onto *any* third-party site with **1 `<script>` line** (`data-oaw-inspector`) to audit `agent-manifest.json` + WebCrypto SHA-256 digests, auto-render dynamic SVG network topologies, inspect live protocol sequence swimlanes, audit destination-scoped `sly_data` matrices, export JSON conformance reports, and run 6 live §4/§5/§6 fail-closed negative checks.
 
 ---
 
@@ -38,12 +38,13 @@ localsupply-mesh/
 ├── links.json                           # Peer-network link map resolving 3 supplier networks
 ├── site-actions.js                      # Grounded local actions (get_buyer_state, evaluate_bundle_budget, confirm_purchase_order [irreversible])
 ├── runtime/
-│   ├── oaw-runtime.js                   # Browser-native OAW MVP 0.3 runtime (validator, peer loader, budget/cycle guard, sly_data firewall, BYOK + Demo)
-│   └── buyer-app.js                     # Interactive workspace controller & runtime-owned consent modals
-├── devtools/                            # Standalone reusable MIT open-source package
-│   ├── oaw-devtools.js                  # Manifest Auditor + Mesh Topology SVG + Privacy Log + §6 Safety Tests
+│   ├── oaw-runtime.js                   # Browser-native OAW MVP 0.3 runtime (true multi-agent tool-calling runner, SHA-256 verifier, redirect guard, sly_data firewall, BYOK + Demo)
+│   ├── buyer-app.js                     # Buyer Hub controller, fault-injection toggle & runtime-owned consent modals
+│   └── peer-app.js                      # Standalone interactive controller powering all 3 peer supplier microsites
+├── devtools/                            # 100% standalone zero-dependency MIT open-source SDK
+│   ├── oaw-devtools.js                  # 1-line floating widget + Auditor/SRI + Dynamic SVG + Protocol Swimlane + Privacy Matrix + 6 Fail-Closed Checks
 │   ├── oaw-devtools.css
-│   └── README.md                        # 3-line embed guide for any OAW website
+│   └── README.md                        # 1-line <script data-oaw-inspector> embed guide & programmatic API
 ├── peers/
 │   ├── roastcraft/                      # Standalone Peer #1 (index.html, agent-manifest.json, roastcraft_studio.network.json, links.json, site-actions.js)
 │   ├── greenbox/                        # Standalone Peer #2 (index.html, agent-manifest.json, greenbox_works.network.json, links.json, site-actions.js)
@@ -84,7 +85,7 @@ node tests/set_public_base.mjs https://<your-username>.github.io/<your-repo>
 
 ## OAW MVP 0.3 Conformance
 
-Verified with both our local integration suite (`node --test tests/validate_oaw.mjs`, 8/8 passing) and Cognizant AI Lab's official Stage One checker (`cognizant-ai-labs/agentic-web/conformance/check_site.mjs --files-only`):
+Verified with both our local integration suite (`node --test tests/validate_oaw.mjs`, 21/21 passing) and Cognizant AI Lab's official full Stage One browser & file conformance checker (`cognizant-ai-labs/agentic-web/conformance/check_site.mjs` across all 4 sites — `S1–S2, M1–M5, L1, N1–N12, F1, R1, P1–P6` passing):
 
 | Area | Checks | Result |
 | :--- | :--- | :--- |
@@ -92,13 +93,18 @@ Verified with both our local integration suite (`node --test tests/validate_oaw.
 | Declarative Network (`N3–N8`, `N10`, `N12`, `R1`) | Data-only JSON, valid `front_man`, grounded site actions, reference runtime loadable | **PASS** |
 | Private Context (`N11`, §5) | Deny-by-default; explicit named fields only (`delivery_address`, `recipient_phone`, `delivery_window`) | **PASS** |
 | Pluggable Inference & Secrets (`M4`, `F1`, §4) | BYOK isolated to selected LLM router; 0 secrets in public files; 1-click key deletion | **PASS** |
-| Fail-Closed Safety (§6) | Invalid network rejection, cycle detection, over-budget stop, denied origin block | **PASS** |
+| Fail-Closed Safety (§4, §5, §6) | Invalid network rejection, cycle detection, over-budget stop, denied origin block, cross-origin redirect guard, BYOK leak breaker | **PASS** |
+| Interactive Page Checks (`P1–P6`) | All 4 sites (Buyer Hub + 3 interactive Peer Microsites) run published graphs on live models, ask before irreversible actions & partner contacts, and isolate keys | **PASS** |
 
 ---
 
-## Reusing `OAW-DevTools` in Your Own Site
+## Reusing `OAW-DevTools` in Your Own Site (1 Line)
 
-See [`devtools/README.md`](./devtools/README.md) for the 3-line embed snippet and programmatic `auditOawSite(url)` API.
+Drop a single `<script>` tag into *any* Open Agentic Web page to mount the floating protocol inspector, or see [`devtools/README.md`](./devtools/README.md) for custom drawer mounting and the `auditOawSite(url)` API:
+
+```html
+<script type="module" src="https://solxnp.github.io/localsupply-mesh/devtools/oaw-devtools.js" data-oaw-inspector></script>
+```
 
 ---
 

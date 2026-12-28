@@ -3,68 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwiftBike Local — Open Agentic Web Peer</title>
+  <title>SwiftBike Local · Open Agentic Web Courier Microsite</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --accent:#3b82f6; --text:#f8fafc; --muted:#94a3b8; --border:#334155; }
+    :root { --bg:#050b16; --surface:#0c172b; --accent:#38bdf8; --text:#f0f9ff; --muted:#94a3b8; --border:#1e3150; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:2rem; line-height:1.6; }
-    .wrap { max-width:860px; margin:0 auto; }
-    .badge { display:inline-block; background:#1e3a8a; color:#bfdbfe; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; letter-spacing:0.03em; }
-    h1 { margin:0.6rem 0 0.3rem; font-size:1.9rem; }
-    .sub { color:var(--muted); margin-bottom:1.5rem; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; font-variant-numeric:tabular-nums; background:var(--bg); color:var(--text); padding:1.75rem 1.5rem 5rem; line-height:1.55; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding-bottom:1.1rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+    .brand { font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; }
+    .nav-actions { display:flex; flex-wrap:wrap; gap:0.6rem; }
+    h1 { margin:0 0 0.45rem; font-size:2.1rem; letter-spacing:-0.03em; }
+    h2 { margin:0 0 0.5rem; font-size:1.15rem; }
+    .sub { color:var(--muted); margin:0 0 1.4rem; max-width:65ch; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1.25rem 0; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.1rem; }
-    .card h3 { margin:0 0 0.4rem; color:#93c5fd; font-size:1rem; }
-    .price { font-size:1.5rem; font-weight:700; margin:0.35rem 0; }
-    .links { display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.5rem; }
-    a.btn { background:#334155; color:#f8fafc; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.88rem; border:1px solid #475569; }
-    a.btn.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
-    pre { background:#020617; border:1px solid var(--border); padding:1rem; border-radius:10px; overflow:auto; font-size:0.82rem; color:#cbd5e1; }
+    .pane { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:1.15rem; }
+    .pane h3 { margin:0 0 0.35rem; color:#7dd3fc; font-size:0.98rem; }
+    .price { font-size:1.55rem; font-weight:700; margin:0.3rem 0; }
+    .btn, a.btn { background:#132340; color:#f0f9ff; text-decoration:none; padding:0.55rem 0.95rem; border-radius:8px; font-size:0.86rem; font-weight:600; border:1px solid #264373; cursor:pointer; }
+    .btn.primary, a.btn.primary { background:var(--accent); border-color:var(--accent); color:#041526; }
+    .sandbox { background:var(--surface); border:1px solid #24406e; border-radius:12px; padding:1.2rem; margin:1.4rem 0; }
+    textarea { width:100%; background:#040812; border:1px solid #264373; color:var(--text); border-radius:8px; padding:0.7rem; font-family:inherit; font-size:0.9rem; margin-top:0.5rem; }
+    .bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.65rem; }
+    .samples { display:flex; flex-wrap:wrap; gap:0.45rem; }
+    .chip { background:#132340; color:#e0f2fe; border:1px solid #264373; border-radius:6px; padding:0.32rem 0.65rem; font-size:0.8rem; cursor:pointer; }
+    .out { margin-top:0.9rem; background:#040812; border:1px solid var(--border); border-radius:9px; padding:0.9rem; font-size:0.88rem; }
+    .peer-turn { border-top:1px solid var(--border); padding-top:0.65rem; margin-top:0.65rem; }
+    .peer-turn:first-child { border-top:none; padding-top:0; margin-top:0; }
+    .peer-q { color:#7dd3fc; font-size:0.82rem; font-weight:600; margin-bottom:0.35rem; }
+    .peer-a h3 { margin:0 0 0.4rem; font-size:0.95rem; color:#bae6fd; }
+    .peer-a ul { margin:0.35rem 0 0 1.1rem; padding:0; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#132340; color:#7dd3fc; padding:1px 5px; border-radius:4px; font-size:0.86em; }
+    pre, .peer-pre { background:#040812; border:1px solid var(--border); padding:0.95rem; border-radius:9px; overflow:auto; font-size:0.8rem; color:#cbd5e1; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(3,6,14,0.82); display:grid; place-items:center; z-index:9995; padding:1rem; }
+    .modal { width:100%; max-width:480px; background:#0c172b; border:1px solid #2c4c7e; border-radius:12px; padding:1.2rem; }
+    .fg { margin-bottom:0.75rem; }
+    .fg label { display:block; font-size:0.8rem; color:#bae6fd; margin-bottom:0.25rem; }
+    .fg input, .fg select { width:100%; background:#040812; border:1px solid #264373; color:var(--text); border-radius:7px; padding:0.5rem 0.65rem; font-size:0.86rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="badge">OAW MVP 0.3 PEER NODE · swiftbike_local</span>
-    <h1>SwiftBike Local</h1>
-    <p class="sub">Zero-emission electric cargo-bike courier in Portland, OR. Quotes multi-stop relays publicly, and requests strictly scoped <code>sly_data</code> fields only when a human approves final dispatch.</p>
+    <header class="topbar">
+      <div class="brand">SwiftBike Local · <code>swiftbike_local</code></div>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Buyer Hub</a>
+        <button id="open-byok-btn" class="btn" type="button" aria-controls="byok-modal">AI Model Settings (BYOK)</button>
+        <a class="btn" href="./agent-manifest.json" target="_blank" rel="noopener">Manifest ↗</a>
+        <a class="btn" href="./swiftbike_local.network.json" target="_blank" rel="noopener">Network JSON ↗</a>
+      </div>
+    </header>
+
+    <h1>Zero-emission cargo e-bike relays with destination-scoped <code>sly_data</code> gates</h1>
+    <p class="sub">Portland electric cargo-trike courier. Quotes multi-stop local pickups publicly and requests strictly scoped <code>sly_data</code> fields only upon explicit human dispatch approval.</p>
 
     <div class="grid">
-      <div class="card">
+      <div class="pane">
         <h3>Consolidated 2-Stop Relay</h3>
-        <div class="price">$48.00 <small style="font-size:0.8rem;color:var(--muted)">flat (~28 kg)</small></div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">$34 base + $8 extra pickup stop + $6 cargo tier. Guaranteed Thursday 14:00–17:00 window.</p>
+        <div class="price">$48.00 <small style="font-size:0.82rem;color:var(--muted)">flat (~28 kg)</small></div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">$34 base + $8 extra supplier stop + $6 cargo tier. Guaranteed Thursday 14:00 to 17:00 window.</p>
       </div>
-      <div class="card">
+      <div class="pane">
         <h3>Scoped sly_data Policy</h3>
-        <div class="price" style="color:#60a5fa">3 named fields</div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">Requests only <code>delivery_address</code>, <code>recipient_phone</code>, <code>delivery_window</code> upon explicit human approval. Never touches <code>tax_id</code> or card data.</p>
+        <div class="price" style="color:#7dd3fc">3 named fields</div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">Requests only <code>delivery_address</code>, <code>recipient_phone</code>, and <code>delivery_window</code> on dispatch. Never touches <code>tax_id</code> or card data.</p>
       </div>
-      <div class="card">
-        <h3>Carbon Saved</h3>
-        <div class="price" style="color:#34d399">3.9 kg CO₂</div>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">100% electric cargo-trike pickup from RoastCraft Studio &amp; GreenBox Works straight to buyer.</p>
+      <div class="pane">
+        <h3>Verified Emissions Saved</h3>
+        <div class="price" style="color:#4ade80">3.9 kg CO₂</div>
+        <p style="margin:0;color:var(--muted);font-size:0.86rem">100% electric cargo-trike relay from RoastCraft Studio &amp; GreenBox Works straight to buyer.</p>
       </div>
     </div>
 
-    <div class="links">
-      <a class="btn primary" href="../../index.html">← Return to Buyer Hub</a>
-      <a class="btn" href="./agent-manifest.json" target="_blank">View agent-manifest.json</a>
-      <a class="btn" href="./swiftbike_local.network.json" target="_blank">View swiftbike_local.network.json</a>
-      <a class="btn" href="./links.json" target="_blank">View links.json</a>
-    </div>
+    <section class="sandbox" aria-label="SwiftBike live agent console">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2>Query <code>courier_dispatch_agent</code> directly</h2>
+        <span id="peer-mode-label" style="font-size:0.8rem;color:#7dd3fc">Mode: Instant Grounded Demo</span>
+      </div>
+      <textarea id="peer-input" data-agent-check="input" rows="2">Quote a 2-stop consolidated cargo e-bike delivery (~28 kg) for 200 gift kits on Thursday afternoon.</textarea>
+      <div class="bar">
+        <div class="samples">
+          <button type="button" class="chip" data-sample="Quote a 2-stop consolidated cargo e-bike delivery (~28 kg) for 200 kits.">Public 2-Stop Quote ($48)</button>
+          <button type="button" class="chip" data-sample="Quote a 2-stop heavy cargo relay for 320 kits (~44.8 kg) on Thursday.">Heavy 320-Kit Relay</button>
+        </div>
+        <button id="peer-send-btn" data-agent-check="send" class="btn primary" type="button">Run Grounded Quote →</button>
+      </div>
+      <div id="peer-output" class="out">Click <strong>Run Grounded Quote</strong> or configure a BYOK key to invoke <code>courier_dispatch_agent</code> + <code>dispatch_scheduler</code>.</div>
+    </section>
 
-    <h3 style="margin-top:1.75rem">Published Network Metadata</h3>
+    <h2>Published <code>agent-manifest.json</code></h2>
     <pre id="manifest-preview">Loading ./agent-manifest.json...</pre>
   </div>
+
+  <div class="modal-backdrop hidden" id="byok-modal" hidden role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 id="byok-title" style="margin:0">AI Model Settings (BYOK)</h3>
+        <button id="close-byok-btn" class="btn" type="button">×</button>
+      </div>
+      <div class="fg">
+        <label for="byok-provider">Provider</label>
+        <select id="byok-provider">
+          <option value="openai">OpenAI</option>
+          <option value="otari">Mozilla Otari (US)</option>
+          <option value="otari_eu">Mozilla Otari (EU)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="groq">Groq</option>
+          <option value="custom">Custom Router</option>
+        </select>
+      </div>
+      <div class="fg"><label for="byok-base-url">Router Base URL</label><input id="byok-base-url" type="url" value="https://api.openai.com/v1" /></div>
+      <div class="fg"><label for="byok-model">Model</label><input id="byok-model" type="text" value="gpt-5.5" /></div>
+      <div class="fg"><label for="byok-key">API Key</label><input id="byok-key" data-agent-check="key" type="password" placeholder="sk-proj-... / otk_... / AIza..." autocomplete="off" /></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <button id="delete-byok-btn" class="btn" type="button">Clear Key</button>
+        <button id="save-byok-btn" data-agent-check="key-save" class="btn primary" type="button">Save &amp; Apply Key</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="consent-modal" hidden role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="consent-title" style="margin-top:0">Approval required</h3>
+      <div id="consent-body"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <button id="consent-deny-btn" data-d="decline" class="btn" type="button">Cancel</button>
+        <button id="consent-approve-btn" class="btn primary" type="button">Allow</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    fetch("./agent-manifest.json")
-      .then((r) => r.json())
-      .then((data) => {
-        document.getElementById("manifest-preview").textContent = JSON.stringify(data, null, 2);
-      })
-      .catch((err) => {
-        document.getElementById("manifest-preview").textContent = "Error loading manifest: " + err.message;
-      });
+    import { bootPeerMicrosite } from "../../runtime/peer-app.js";
+    import { registerActions } from "./site-actions.js";
+    bootPeerMicrosite(registerActions);
   </script>
+  <!-- 1-Line Drop-In OAW-DevTools SDK Demonstration -->
+  <script type="module" src="../../devtools/oaw-devtools.js" data-oaw-inspector></script>
 </body>
 </html>

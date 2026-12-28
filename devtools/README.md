@@ -1,10 +1,20 @@
-# OAW-DevTools
+# OAW-DevTools v2.0
 
-**A zero-dependency, drop-in browser inspector for Open Agentic Web (MVP Profile 0.3) websites.**
+**A standalone, zero-dependency protocol inspector, SHA-256 artifact auditor, sequence swimlane visualizer, and §6 safety lab for any Open Agentic Web (MVP Profile 0.3) website.**
 
-`OAW-DevTools` gives any Open Agentic Web builder an instant DevTools drawer that audits `agent-manifest.json`, visualizes cross-site peer agent meshes, tracks execution budgets, verifies `sly_data` privacy boundaries, and runs live §6 fail-closed safety tests.
+`OAW-DevTools` has **zero external runtime or host imports** — copy `oaw-devtools.js` and `oaw-devtools.css` into any project, or drop a single `<script>` tag onto any page to inspect its manifest, network topology, `sly_data` boundaries, and fail-closed safety invariants.
 
-## Quick Embed (3 Lines)
+## 1-Line Auto-Floating Embed (Any Third-Party OAW Website)
+
+Drop a single `<script>` tag before `</body>` — `OAW-DevTools` automatically injects its stylesheet, mounts a floating inspector launcher in the bottom-right corner, audits the current origin, and renders a dynamic SVG graph of your published Neuro SAN network:
+
+```html
+<script type="module" src="https://solxnp.github.io/localsupply-mesh/devtools/oaw-devtools.js" data-oaw-inspector></script>
+```
+
+*(Optional: expose `window.__OAW_RUNTIME__ = runtime` before the script loads to stream live swimlane spans, execution budgets, and `sly_data` firewall decisions into the floating drawer.)*
+
+## Custom Drawer Mount (3 Lines)
 
 ```html
 <link rel="stylesheet" href="./devtools/oaw-devtools.css" />
@@ -13,40 +23,37 @@
   import { OAWDevTools } from "./devtools/oaw-devtools.js";
 
   const panel = OAWDevTools.mount(document.getElementById("oaw-devtools"), {
-    presets: [
-      { label: "My Site", url: window.location.origin + "/" }
-    ]
+    runtime, // optional OAWRuntime instance for live swimlane & privacy telemetry
+    presets: [{ label: "My Agentic Site", url: window.location.origin + "/" }]
   });
-  // Optional: attach to any EventEmitter-like OAW runtime for live topology & privacy telemetry
-  // panel.attachRuntime(runtime);
 </script>
 ```
 
-## Programmatic Audit API
+## Programmatic Conformance & SRI Audit API
 
 ```js
 import { auditOawSite } from "./devtools/oaw-devtools.js";
 
-const report = await auditOawSite("https://example.github.io/my-agentic-site/");
-console.log(report.summary); // { pass: 9, warn: 0, fail: 0, verdict: "PASS" }
+const report = await auditOawSite("https://solxnp.github.io/localsupply-mesh/");
+console.log(report.summary);   // { pass: 11, warn: 0, fail: 0, total: 11, verdict: "PASS" }
+console.log(report.artifacts); // WebCrypto SHA-256 integrity digests for manifest, links.json & network JSON
+console.log(report.topology);  // Auto-extracted front_man, internal sub-agents, actions & peer links
 ```
 
-## Checks Covered (MVP Profile 0.3)
+## Checks & Lab Capabilities Covered (MVP Profile 0.3)
 
-| Code | Check | Spec Ref |
+| Code / Suite | Capability | Spec Ref |
 | :--- | :--- | :--- |
-| `S2` | HTTPS transport (or loopback for dev) | §3.2 |
-| `M1` | `agent-manifest.json` public valid JSON | §3.3 |
-| `M2` | Cross-origin CORS header check | §3.2, §3.3 |
-| `M3` | `networks[]` required fields (`name`, `front_man`, `hocon`) | §3.3 |
-| `M4` | `llm_router` / `byok_router` pluggable inference metadata | §3.3, §4 |
-| `M5` | `peer_policy` / `allowed_peers` declaration | §3.3 |
-| `L1` | `links.json` peer-network link map validity | §3.3 |
-| `N3–N8` | Resolved JSON graph, unique agents, valid `front_man`, instructions, references | §2, §3.1 |
-| `N10` | Grounded capabilities (site actions / MCP) | §6 |
-| `N11` | `sly_data` deny-by-default & named-field-only rules | §2.1, §5 |
-| `F1` | Public artifact secret/API-key leak scan | §4 |
+| `S2` | HTTPS transport security (or loopback for local dev) | §3.2 |
+| `M1–M2` | `agent-manifest.json` public JSON + cross-origin CORS verification + SHA-256 digest | §3.2, §3.3 |
+| `M3–M5` | `networks[]` schema, `llm_router` / `byok_router`, and `peer_policy` declarations | §3.3, §4 |
+| `L1` | `links.json` symbolic peer-network map & SHA-256 digest | §3.3 |
+| `N3–N8` | Dynamic Neuro SAN graph validation (`front_man`, unique agents, instructions, references) | §2, §3.1 |
+| `N10` | Grounded site actions & explicit `irreversible` effect labels | §3.1, §6 |
+| `N11` | `sly_data` deny-by-default & named-field-only allow rules | §2.1, §5 |
+| `F1` | Public artifact API-key & secret leak scan | §4 |
+| `§4/§5/§6 Lab` | 6 live fail-closed checks: wildcard network, cycle, budget cap, denied origin, redirect hijack, BYOK exfiltration | §4, §5, §6 |
 
 ## License
 
-MIT — free to copy, bundle, or adapt into any Open Agentic Web project.
+MIT — free to embed, bundle, or adapt in any Open Agentic Web project.
